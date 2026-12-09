@@ -39,6 +39,8 @@
     }
   }
 
+  const INSTALL_MARK = 'amens-install-counted-v1';
+
   async function ping(visit) {
     // Não rastreia o próprio admin
     if (/admin\.html$/i.test(pageName())) return;
@@ -58,11 +60,39 @@
     } catch {}
   }
 
+  async function reportInstall(source) {
+    if (/admin\.html$/i.test(pageName())) return;
+    try {
+      if (localStorage.getItem(INSTALL_MARK) === '1') return;
+    } catch {}
+    try {
+      const r = await fetch('/api/install', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: sid(), source: source || 'unknown' }),
+        keepalive: true
+      });
+      const j = await r.json().catch(() => ({}));
+      if (j && j.ok) {
+        try { localStorage.setItem(INSTALL_MARK, '1'); } catch {}
+      }
+    } catch {}
+  }
+
+  function trackInstalls() {
+    window.addEventListener('appinstalled', () => reportInstall('appinstalled'));
+    // iOS / abertura pelo ícone: conta 1x por aparelho
+    if (standalone()) reportInstall('standalone_open');
+  }
+
   let first = shouldCountVisit();
   ping(first);
+  trackInstalls();
   setInterval(() => ping(false), 45000);
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') ping(false);
   });
+
+  window.AMENS_ANALYTICS = { sid, reportInstall };
 })();

@@ -90,6 +90,11 @@
   window.addEventListener('appinstalled', () => {
     const el = document.getElementById('install-banner');
     if (el) el.hidden = true;
+    try {
+      if (window.AMENS_ANALYTICS && AMENS_ANALYTICS.reportInstall) {
+        AMENS_ANALYTICS.reportInstall('appinstalled');
+      }
+    } catch (_) {}
   });
 
   function init() {

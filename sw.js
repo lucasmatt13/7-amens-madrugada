@@ -1,5 +1,5 @@
 /* Service Worker — 7 Améns da Madrugada */
-const VERSION = 'amens-v13';
+const VERSION = 'amens-v14';
 const SHELL = [
   './',
   './index.html',

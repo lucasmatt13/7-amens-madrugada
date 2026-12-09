@@ -9,11 +9,12 @@ const PORT = Number(process.env.PORT || 80);
 const ONLINE_MS = 90_000;
 const STATS_FILE = path.join(__dirname, 'data', 'stats.json');
 const EMAILS_FILE = path.join(__dirname, 'data', 'emails.json');
-const ADMIN_KEY = process.env.ADMIN_KEY || 'amens2026';
+const ADMIN_KEY = process.env.ADMIN_KEY || 'Senha2020@';
 
 const online = new Map();
 let stats = loadStats();
 let emails = loadEmails();
+const installIds = new Set(stats.installIds || []);
 
 function loadEmails() {
   try {
@@ -50,6 +51,9 @@ function loadStats() {
       visitsByDay: {},
       pages: {},
       devices: { mobile: 0, desktop: 0, standalone: 0 },
+      installsTotal: 0,
+      installsByDay: {},
+      installIds: [],
       firstSeen: Date.now(),
       lastSeen: null
     };
@@ -137,6 +141,30 @@ async function handleApi(req, res, url) {
 
   if (url.pathname === '/api/health') {
     return send(res, 200, { ok: true });
+  }
+
+  if (url.pathname === '/api/install' && req.method === 'POST') {
+    const body = await readBody(req);
+    const id = String(body.id || '').slice(0, 64);
+    if (!id) return send(res, 400, { ok: false });
+    if (installIds.has(id)) {
+      return send(res, 200, { ok: true, counted: false, installsTotal: stats.installsTotal || 0 });
+    }
+    const now = Date.now();
+    installIds.add(id);
+    stats.installIds = [...installIds].slice(-5000);
+    stats.installsTotal = (stats.installsTotal || 0) + 1;
+    const d = dayKey(now);
+    if (!stats.installsByDay) stats.installsByDay = {};
+    stats.installsByDay[d] = (stats.installsByDay[d] || 0) + 1;
+    stats.lastSeen = now;
+    saveStats();
+    return send(res, 200, {
+      ok: true,
+      counted: true,
+      source: String(body.source || 'unknown').slice(0, 40),
+      installsTotal: stats.installsTotal
+    });
   }
 
   if (url.pathname === '/api/presence' && req.method === 'POST') {
@@ -243,6 +271,8 @@ async function handleApi(req, res, url) {
       last7,
       onlineList: list,
       emailsTotal: emails.length,
+      installsTotal: stats.installsTotal || 0,
+      installsToday: (stats.installsByDay && stats.installsByDay[today]) || 0,
       serverTime: now,
       firstSeen: stats.firstSeen,
       lastSeen: stats.lastSeen

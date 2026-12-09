@@ -79,6 +79,8 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       <div class="admin-card">
         <h2>Entrar</h2>
         <p>Área restrita para análise, avisos e operação do app.</p>
+        <label for="admin-email">E-mail</label>
+        <input id="admin-email" type="email" autocomplete="username" placeholder="admin@admin.com">
         <label for="senha">Senha</label>
         <input id="senha" type="password" autocomplete="current-password" placeholder="Senha do painel">
         <button type="button" id="entrar">Entrar</button>
@@ -100,7 +102,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
         <div class="kpi-grid">
           <div class="kpi"><strong id="kpi-online">0</strong><span>Online agora</span></div>
           <div class="kpi"><strong id="kpi-hoje">0</strong><span>Visitas hoje</span></div>
-          <div class="kpi"><strong id="kpi-total">0</strong><span>Visitas totais</span></div>
+          <div class="kpi"><strong id="kpi-installs">0</strong><span>Instalações</span></div>
           <div class="kpi"><strong id="kpi-emails">0</strong><span>E-mails</span></div>
         </div>
 
@@ -243,7 +245,8 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 <script src="js/mensagens.js"></script>
 <script src="js/notificacoes.js"></script>
 <script>
-  const SENHA = 'amens2026';
+  const ADMIN_EMAIL = 'admin@admin.com';
+  const SENHA = 'Senha2020@';
   const gate = document.getElementById('gate');
   const painel = document.getElementById('painel');
   const status = document.getElementById('status');
@@ -256,13 +259,18 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   if (sessionStorage.getItem('amens-admin') === '1') unlock();
 
   document.getElementById('entrar').addEventListener('click', () => {
-    const ok = document.getElementById('senha').value === SENHA;
-    document.getElementById('gate-status').textContent = ok ? '' : 'Senha incorreta.';
+    const email = String(document.getElementById('admin-email').value || '').trim().toLowerCase();
+    const senha = document.getElementById('senha').value;
+    const ok = email === ADMIN_EMAIL && senha === SENHA;
+    document.getElementById('gate-status').textContent = ok ? '' : 'E-mail ou senha incorretos.';
     if (!ok) return;
     sessionStorage.setItem('amens-admin', '1');
     unlock();
   });
   document.getElementById('senha').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('entrar').click();
+  });
+  document.getElementById('admin-email').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') document.getElementById('entrar').click();
   });
 
@@ -363,7 +371,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       if (!j.ok) throw new Error('fail');
       document.getElementById('kpi-online').textContent = j.online;
       document.getElementById('kpi-hoje').textContent = j.visitsToday;
-      document.getElementById('kpi-total').textContent = j.visitsTotal;
+      document.getElementById('kpi-installs').textContent = j.installsTotal || 0;
       document.getElementById('kpi-emails').textContent = j.emailsTotal || 0;
       carregarEmails();
 
