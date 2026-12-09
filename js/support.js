@@ -2,7 +2,6 @@
   'use strict';
 
   const SID_KEY = 'amens-sid-v1';
-  const GUARDA = 'suporte-amens-conversa';
   const SEEN_KEY = 'suporte-amens-seen-at';
 
   function sid() {
@@ -26,6 +25,11 @@
     } catch { return ''; }
   }
 
+  function threadId() {
+    const email = memberEmail();
+    return email ? ('e:' + email) : sid();
+  }
+
   function pageName() {
     return (location.pathname.split('/').pop() || 'index.html').toLowerCase() || 'index.html';
   }
@@ -43,18 +47,43 @@
   dialog.className = 'support-dialog';
   dialog.setAttribute('aria-labelledby', 'support-title');
   dialog.innerHTML = `<div class="support-dialog-inner">
-    <header class="support-chat-header"><div><h2 id="support-title">Suporte ao cliente</h2><p id="support-sub">Atendimento · 7 Améns da Madrugada</p></div><button class="support-close" type="button" aria-label="Fechar suporte">×</button></header>
+    <header class="support-chat-header">
+      <div>
+        <h2 id="support-title">Suporte ao cliente</h2>
+        <p id="support-sub">Atendimento virtual · 7 Améns da Madrugada</p>
+      </div>
+      <button class="support-close" type="button" aria-label="Fechar suporte">×</button>
+    </header>
     <div class="support-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversa com o suporte"></div>
-    <div class="support-quick"><button type="button" data-message="Tenho uma dúvida sobre o produto">Dúvida sobre o produto</button><button type="button" data-message="Quero solicitar meu reembolso">Solicitar reembolso</button></div>
+    <div class="support-quick">
+      <button type="button" data-message="Tenho uma dúvida sobre o produto">Dúvida sobre o produto</button>
+      <button type="button" data-message="Não consigo acessar o conteúdo">Problema de acesso</button>
+      <button type="button" data-message="Áudio ou vídeo não funciona">Áudio / vídeo</button>
+      <button type="button" data-message="Qual o horário certo para rezar?">Horário da oração</button>
+      <button type="button" data-message="Quero solicitar meu reembolso">Solicitar reembolso</button>
+      <button type="button" data-action="human" data-message="Quero falar com um atendente">Falar com atendente</button>
+    </div>
     <button type="button" class="support-refund-toggle" hidden>Prefiro preencher o formulário</button>
     <form class="support-refund" hidden>
       <h3>Solicitação de reembolso</h3>
-      <label for="support-email">E-mail usado na compra</label><input id="support-email" type="email" autocomplete="email" maxlength="254" required placeholder="seuemail@exemplo.com">
-      <div class="support-refund-extra"><div><label for="support-name">Nome (opcional)</label><input id="support-name" autocomplete="name" maxlength="100"></div><div><label for="support-phone">Telefone (opcional)</label><input id="support-phone" type="tel" autocomplete="tel" maxlength="30"></div></div>
-      <p>Estes dados serão usados para localizar sua compra e acompanhar a solicitação.</p>
+      <label for="support-email">E-mail usado na compra</label>
+      <input id="support-email" type="email" autocomplete="email" maxlength="254" required placeholder="seuemail@exemplo.com">
+      <div class="support-refund-extra">
+        <div><label for="support-name">Nome (opcional)</label><input id="support-name" autocomplete="name" maxlength="100"></div>
+        <div><label for="support-phone">Telefone (opcional)</label><input id="support-phone" type="tel" autocomplete="tel" maxlength="30"></div>
+      </div>
+      <p>Usamos só para localizar sua compra e acompanhar o pedido.</p>
       <button type="submit">Registrar pedido</button>
     </form>
-    <footer class="support-footer"><form class="support-compose"><textarea aria-label="Sua mensagem" rows="1" maxlength="700" placeholder="Escreva sua mensagem…"></textarea><button class="support-send" type="submit" aria-label="Enviar mensagem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 7-7 7 7M12 5v15"/></svg></button></form><p class="support-status" role="status"></p></footer>
+    <footer class="support-footer">
+      <form class="support-compose">
+        <textarea aria-label="Sua mensagem" rows="1" maxlength="700" placeholder="Escreva sua mensagem…"></textarea>
+        <button class="support-send" type="submit" aria-label="Enviar mensagem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 7-7 7 7M12 5v15"/></svg>
+        </button>
+      </form>
+      <p class="support-status" role="status"></p>
+    </footer>
   </div>`;
   document.body.append(dialog);
 
@@ -79,8 +108,8 @@
   function setHuman(on) {
     human = !!on;
     sub.textContent = human
-      ? 'Atendente humano · resposta em tempo real'
-      : 'Atendimento · 7 Améns da Madrugada';
+      ? 'Atendente · resposta pelo chat'
+      : 'Atendimento virtual · 7 Améns da Madrugada';
   }
 
   function addBubble(text, role, data = {}, id) {
@@ -106,23 +135,21 @@
         bubble.append(a);
       });
     }
-    if (data.supportEmail || /suporte\.pedidos\.2026@gmail\.com/i.test(text)) {
-      const a = document.createElement('a');
-      a.href = 'mailto:suporte.pedidos.2026@gmail.com';
-      a.textContent = 'Enviar e-mail ao suporte';
-      bubble.append(a);
-    }
     log.append(bubble);
     log.scrollTop = log.scrollHeight;
   }
 
   function applyAutoUi(auto) {
     if (!auto) return;
-    if (Object.hasOwn(auto, 'refundForm')) {
+    if (Object.prototype.hasOwnProperty.call(auto, 'refundForm')) {
       refund.hidden = !auto.refundForm;
       refundToggle.hidden = false;
-      textarea.placeholder = auto.refundForm ? 'Digite o e-mail usado na compra…' : 'Escreva sua mensagem…';
-      refundToggle.textContent = auto.refundForm ? 'Prefiro enviar pelo chat' : 'Prefiro preencher o formulário';
+      textarea.placeholder = auto.refundForm
+        ? 'Digite o e-mail usado na compra…'
+        : 'Escreva sua mensagem…';
+      refundToggle.textContent = auto.refundForm
+        ? 'Prefiro enviar pelo chat'
+        : 'Prefiro preencher o formulário';
     }
     if (auto.protocol) refund.reset();
   }
@@ -133,10 +160,15 @@
     try { sessionStorage.setItem(SEEN_KEY, String(lastSeenAt)); } catch {}
   }
 
-  function ingestMessages(messages) {
+  function ingestMessages(messages, { skipUser = false } = {}) {
     if (!Array.isArray(messages)) return;
     messages.forEach((m) => {
       if (!m || !m.text) return;
+      if (skipUser && m.role === 'user') {
+        if (m.id) knownIds.add(m.id);
+        rememberSeen(m.at);
+        return;
+      }
       addBubble(m.text, m.role || 'bot', m.data || {}, m.id);
       rememberSeen(m.at);
       if (m.role === 'agent') setHuman(true);
@@ -149,13 +181,70 @@
     return r.json().catch(() => ({}));
   }
 
+  function localSupportReply(payload) {
+    const msg = String(payload.message || '').toLowerCase();
+    if (payload.action === 'human' || /atendente|humano|pessoa real/.test(msg)) {
+      return {
+        message: 'Certo! Chamei um atendente. Escreva o que precisa — a equipe responde por este chat.',
+        state: 'waiting_human'
+      };
+    }
+    if (payload.action === 'refund') {
+      const email = String(payload.email || '').trim();
+      const proto = 'R' + Date.now().toString().slice(-8);
+      return {
+        message: `Pedido de reembolso registrado para ${email}.\nProtocolo ${proto}.\nAnálise em até 3 dias úteis.`,
+        protocol: proto,
+        refundForm: false,
+        state: 'refund_done'
+      };
+    }
+    if (/reembolso|estorno|devolver|cancelar compra|cancelar pedido/.test(msg)) {
+      return {
+        message: 'Sem problema. Informe o e-mail usado na compra — digite aqui ou abra o formulário.',
+        refundForm: true,
+        state: 'refund'
+      };
+    }
+    if (/d[uú]vida sobre o produto|sobre o produto|como funciona|o que (é|e) o app|o que recebo|jornada|7 am[eé]ns|conte[uú]do/.test(msg)) {
+      return {
+        message: 'Você tem a jornada dos 7 Améns (introdução + 7 dias), a Central dos Quatro Arcanjos, o Cântico Angelical e os bônus Diário e Família em Oração.\n\nQuer abrir a jornada agora?',
+        links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
+        state: 'product'
+      };
+    }
+    if (/acesso|liberar|não consigo|nao consigo|login|entrar|trancad|bloquead/.test(msg)) {
+      return {
+        message: 'Seu acesso é esta área de membros. Na home toque em “7 Orações Sagradas”, “Quatro Arcanjos” ou “Cântico Angelical”. Item trancado costuma ser extra separado.',
+        links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
+        state: 'access'
+      };
+    }
+    if (/áudio|audio|vídeo|video|ouvir|tocar|som|player/.test(msg)) {
+      return {
+        message: 'Abra o dia e toque em “Clique para ouvir”. Se travar, atualize a página ou abra pelo ícone na tela inicial.',
+        state: 'media'
+      };
+    }
+    if (/horário|horario|madrugada|4h|quando rezar|que horas/.test(msg)) {
+      return {
+        message: 'O ideal é entre 4h e 7h da manhã, uma oração por dia, na ordem. Se não der, reze ao acordar — a constância importa mais.',
+        state: 'schedule'
+      };
+    }
+    return {
+      message: 'Posso ajudar com o app, acesso, áudio/vídeo, horário da oração ou reembolso.\nUse os atalhos acima ou escreva sua dúvida. Se preferir pessoa, toque em “Falar com atendente”.',
+      state: 'faq'
+    };
+  }
+
   async function openThread() {
     try {
       const j = await api('/api/support/message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id: sid(),
+          id: threadId(),
           action: 'open',
           email: memberEmail(),
           page: pageName(),
@@ -168,17 +257,23 @@
         log.innerHTML = '';
         knownIds.clear();
         ingestMessages(j.messages || []);
-        if ((j.messages || []).length > 1) quickOptions.hidden = true;
+        const userMsgs = (j.messages || []).filter((m) => m.role === 'user').length;
+        quickOptions.hidden = userMsgs > 0 || j.human;
       }
     } catch {}
   }
 
   async function poll() {
     try {
-      const j = await api('/api/support/poll?id=' + encodeURIComponent(sid()) + '&since=' + encodeURIComponent(lastSeenAt), { cache: 'no-store' });
+      const j = await api(
+        '/api/support/poll?id=' + encodeURIComponent(threadId()) + '&since=' + encodeURIComponent(lastSeenAt),
+        { cache: 'no-store' }
+      );
       if (!j.ok) return;
       setHuman(j.human);
-      const news = (j.messages || []).filter((m) => m.role === 'agent' || (m.at > lastSeenAt && !knownIds.has(m.id)));
+      const news = (j.messages || []).filter((m) =>
+        m.role === 'agent' || (m.at > lastSeenAt && !knownIds.has(m.id) && m.role !== 'user')
+      );
       if (news.length) {
         quickOptions.hidden = true;
         ingestMessages(news);
@@ -196,53 +291,6 @@
     pollTimer = null;
   }
 
-  // fallback offline
-  function localSupportReply(payload) {
-    const msg = String(payload.message || '').toLowerCase();
-    if (payload.action === 'refund') {
-      const email = String(payload.email || '').trim();
-      const proto = 'R' + Date.now().toString().slice(-8);
-      return {
-        message: `Recebi seu pedido de reembolso para ${email}. Protocolo ${proto}. Nossa equipe analisa em até 3 dias úteis e responde neste mesmo e-mail.`,
-        protocol: proto,
-        refundForm: false,
-        state: 'refund_done',
-        supportEmail: 'suporte.pedidos.2026@gmail.com'
-      };
-    }
-    if (/reembolso|estorno|devolver|cancelar/.test(msg)) {
-      return {
-        message: 'Para solicitar reembolso, informe o e-mail usado na compra. Você pode digitar aqui ou abrir o formulário abaixo.',
-        refundForm: true,
-        state: 'refund'
-      };
-    }
-    if (/acesso|liberar|conteúdo|conteudo|não consigo|nao consigo|login|entrar/.test(msg)) {
-      return {
-        message: 'Seu acesso fica nesta área de membros. Toque em “7 Orações Sagradas”, “Central dos Quatro Arcanjos” ou “Cântico Angelical” na tela inicial. Se algum item estiver trancado, ele é um extra adquirido à parte.',
-        links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
-        state: 'access'
-      };
-    }
-    if (/áudio|audio|vídeo|video|ouvir|tocar|som/.test(msg)) {
-      return {
-        message: 'Os vídeos e áudios estão salvos neste entregável. Abra o dia desejado e toque em “Clique para ouvir” para ativar o som. Se algo não carregar, atualize a página.',
-        state: 'media'
-      };
-    }
-    if (/horário|horario|madrugada|4h|quando rezar/.test(msg)) {
-      return {
-        message: 'O recomendado é rezar entre 4h e 7h da manhã, uma oração por dia, na ordem. Se não der nesse horário, reze assim que acordar — a constância importa mais.',
-        state: 'schedule'
-      };
-    }
-    return {
-      message: 'Posso ajudar com acesso ao conteúdo, áudio/vídeo, horário das orações ou reembolso. Me diga qual é a sua dúvida, ou use os atalhos acima. Se preferir atendimento humano: suporte.pedidos.2026@gmail.com',
-      supportEmail: 'suporte.pedidos.2026@gmail.com',
-      state: 'faq'
-    };
-  }
-
   async function request(payload, displayed) {
     if (busy) return;
     quickOptions.hidden = true;
@@ -253,15 +301,18 @@
     });
     textarea.disabled = true;
     refund.querySelectorAll('input').forEach((input) => { input.disabled = true; });
-    status.textContent = human ? 'Enviando para o atendente…' : 'Estou vendo sua mensagem…';
+    status.textContent = human || payload.action === 'human'
+      ? 'Chamando atendente…'
+      : 'Estou vendo sua mensagem…';
     if (displayed) addBubble(displayed, 'user');
 
     try {
+      await new Promise((r) => setTimeout(r, 380));
       const j = await api('/api/support/message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id: sid(),
+          id: threadId(),
           action: payload.action || 'message',
           message: payload.message || displayed || '',
           email: payload.email || memberEmail(),
@@ -275,11 +326,12 @@
 
       if (j && j.ok) {
         setHuman(j.human);
-        const fresh = (j.messages || []).filter((m) => !knownIds.has(m.id));
-        ingestMessages(fresh);
+        ingestMessages(j.messages || [], { skipUser: true });
         applyAutoUi(j.auto);
-        if (j.human && !j.auto) {
-          status.textContent = 'Mensagem enviada. Aguarde o atendente.';
+        if (j.waitingHuman || payload.action === 'human') {
+          status.textContent = 'Aguardando atendente no painel…';
+        } else if (j.human && !j.auto) {
+          status.textContent = 'Mensagem enviada ao atendente.';
         } else {
           status.textContent = '';
         }
@@ -288,7 +340,6 @@
       }
     } catch {
       if (!human) {
-        await new Promise((r) => setTimeout(r, 350));
         const data = localSupportReply(payload);
         addBubble(data.message, 'bot', data);
         applyAutoUi(data);
@@ -311,7 +362,8 @@
     dialog.showModal();
     openThread().then(() => {
       if (!log.children.length) {
-        addBubble('Oi! Sou o assistente virtual do suporte dos 7 Améns. Me conta: como posso te ajudar hoje?', 'bot');
+        addBubble('Oi! Sou o assistente dos 7 Améns.\nComo posso te ajudar hoje?', 'bot');
+        quickOptions.hidden = false;
       }
     });
     startPoll();
@@ -357,17 +409,13 @@
     }, 'Quero registrar a solicitação com o e-mail de compra informado.');
   });
   dialog.querySelectorAll('[data-message]').forEach((button) => {
-    button.addEventListener('click', () =>
-      request({ action: 'message', message: button.dataset.message }, button.dataset.message));
+    button.addEventListener('click', () => {
+      const action = button.dataset.action || 'message';
+      request({ action, message: button.dataset.message }, button.dataset.message);
+    });
   });
 
-  // poll leve mesmo fechado, para receber atendente
   setInterval(() => {
     if (!dialog.open) poll();
-  }, 12000);
-
-  try {
-    const salvo = JSON.parse(sessionStorage.getItem(GUARDA) || 'null');
-    if (salvo && Date.now() - salvo.em < 30 * 60 * 1000) sessionStorage.removeItem(GUARDA);
-  } catch {}
+  }, 10000);
 })();

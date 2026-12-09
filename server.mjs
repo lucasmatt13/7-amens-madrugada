@@ -74,44 +74,58 @@ function saveSupport() {
 
 function supportAutoReply(payload) {
   const msg = String(payload.message || '').toLowerCase();
+  if (payload.action === 'human' || /atendente|humano|pessoa real|falar com (alguém|alguem|vocês|voces)/.test(msg)) {
+    return {
+      message: 'Perfeito — avisei a equipe. Pode escrever aqui o que precisa; um atendente vê esta conversa no painel e responde por este chat.',
+      state: 'waiting_human',
+      waitingHuman: true
+    };
+  }
   if (payload.action === 'refund') {
     const email = String(payload.email || '').trim();
     const proto = 'R' + Date.now().toString().slice(-8);
     return {
-      message: `Recebi seu pedido de reembolso para ${email}. Protocolo ${proto}. Nossa equipe analisa em até 3 dias úteis e responde neste mesmo e-mail.`,
+      message: `Pedido de reembolso registrado para ${email}.\nProtocolo ${proto}.\nNossa equipe analisa em até 3 dias úteis e responde neste e-mail.`,
       protocol: proto,
       refundForm: false,
       state: 'refund_done'
     };
   }
-  if (/reembolso|estorno|devolver|cancelar/.test(msg)) {
+  if (/reembolso|estorno|devolver|cancelar compra|cancelar pedido/.test(msg)) {
     return {
-      message: 'Para solicitar reembolso, informe o e-mail usado na compra. Você pode digitar aqui ou abrir o formulário abaixo.',
+      message: 'Sem problema. Para o reembolso, me informe o e-mail usado na compra — pode digitar aqui ou abrir o formulário.',
       refundForm: true,
       state: 'refund'
     };
   }
-  if (/acesso|liberar|conteúdo|conteudo|não consigo|nao consigo|login|entrar/.test(msg)) {
+  if (/d[uú]vida sobre o produto|sobre o produto|como funciona|o que (é|e) o app|o que recebo|jornada|7 am[eé]ns|conte[uú]do/.test(msg)) {
     return {
-      message: 'Seu acesso fica nesta área de membros. Toque em “7 Orações Sagradas”, “Central dos Quatro Arcanjos” ou “Cântico Angelical” na tela inicial. Se algum item estiver trancado, ele é um extra adquirido à parte.',
+      message: 'Você tem a jornada dos 7 Améns (introdução + 7 dias de oração), a Central dos Quatro Arcanjos, o Cântico Angelical e os bônus Diário dos 7 Améns e Família em Oração — tudo nesta área de membros.\n\nQuer que eu te leve até a jornada agora?',
+      links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
+      state: 'product'
+    };
+  }
+  if (/acesso|liberar|não consigo|nao consigo|login|entrar|trancad|bloquead/.test(msg)) {
+    return {
+      message: 'Seu acesso é esta área de membros. Na tela inicial toque em “7 Orações Sagradas”, “Quatro Arcanjos” ou “Cântico Angelical”. Item trancado costuma ser extra separado.',
       links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
       state: 'access'
     };
   }
-  if (/áudio|audio|vídeo|video|ouvir|tocar|som/.test(msg)) {
+  if (/áudio|audio|vídeo|video|ouvir|tocar|som|player/.test(msg)) {
     return {
-      message: 'Os vídeos e áudios estão salvos neste entregável. Abra o dia desejado e toque em “Clique para ouvir” para ativar o som. Se algo não carregar, atualize a página.',
+      message: 'Abra o dia desejado e toque em “Clique para ouvir” para liberar o som. Se travar, atualize a página ou reinstale o app pela tela inicial.',
       state: 'media'
     };
   }
-  if (/horário|horario|madrugada|4h|quando rezar/.test(msg)) {
+  if (/horário|horario|madrugada|4h|quando rezar|que horas/.test(msg)) {
     return {
-      message: 'O recomendado é rezar entre 4h e 7h da manhã, uma oração por dia, na ordem. Se não der nesse horário, reze assim que acordar — a constância importa mais.',
+      message: 'O ideal é entre 4h e 7h da manhã, uma oração por dia, na ordem. Se não der, reze assim que acordar — constância importa mais que o relógio.',
       state: 'schedule'
     };
   }
   return {
-    message: 'Posso ajudar com acesso ao conteúdo, áudio/vídeo, horário das orações ou reembolso. Me diga qual é a sua dúvida, ou use os atalhos acima. Se preferir atendimento humano: suporte.pedidos.2026@gmail.com',
+    message: 'Posso ajudar com o app, acesso, áudio/vídeo, horário da oração ou reembolso.\nUse os atalhos acima ou escreva sua dúvida. Se preferir pessoa, toque em “Falar com atendente”.',
     state: 'faq'
   };
 }
@@ -128,12 +142,13 @@ function getOrCreateThread(id, meta = {}) {
       updatedAt: now,
       status: 'open',
       human: false,
+      waitingHuman: false,
       unreadAdmin: 0,
       messages: [{
         id: 'm' + now,
         role: 'bot',
         source: 'auto',
-        text: 'Oi! Sou o assistente virtual do suporte dos 7 Améns. Me conta: como posso te ajudar hoje?',
+        text: 'Oi! Sou o assistente dos 7 Améns.\nComo posso te ajudar hoje?',
         at: now
       }]
     };
@@ -442,7 +457,7 @@ async function handleApi(req, res, url) {
 
   if (url.pathname === '/api/support/message' && req.method === 'POST') {
     const body = await readBody(req);
-    const id = String(body.id || '').slice(0, 64);
+    const id = String(body.id || '').slice(0, 140);
     if (!id) return send(res, 400, { ok: false, error: 'id' });
     const text = String(body.message || '').trim().slice(0, 700);
     if (!text && body.action !== 'open') return send(res, 400, { ok: false, error: 'message' });
@@ -458,7 +473,7 @@ async function handleApi(req, res, url) {
 
     if (body.action === 'open') {
       saveSupport();
-      return send(res, 200, { ok: true, ...publicThread(thread) });
+      return send(res, 200, { ok: true, waitingHuman: !!thread.waitingHuman, ...publicThread(thread) });
     }
 
     thread.messages.push({
@@ -478,8 +493,10 @@ async function handleApi(req, res, url) {
 
     let auto = null;
     if (!thread.human) {
+      const action = body.action === 'refund' ? 'refund'
+        : (body.action === 'human' ? 'human' : 'message');
       auto = supportAutoReply({
-        action: body.action === 'refund' ? 'refund' : 'message',
+        action,
         message: text,
         email: body.email || thread.email
       });
@@ -497,6 +514,7 @@ async function handleApi(req, res, url) {
         }
       });
       if (auto.state) thread.state = auto.state;
+      if (auto.waitingHuman) thread.waitingHuman = true;
     }
 
     if (thread.messages.length > 120) {
@@ -506,13 +524,14 @@ async function handleApi(req, res, url) {
     return send(res, 200, {
       ok: true,
       human: !!thread.human,
+      waitingHuman: !!thread.waitingHuman,
       auto,
       ...publicThread(thread)
     });
   }
 
   if (url.pathname === '/api/support/poll' && req.method === 'GET') {
-    const id = String(url.searchParams.get('id') || '').slice(0, 64);
+    const id = String(url.searchParams.get('id') || '').slice(0, 140);
     const since = Number(url.searchParams.get('since') || 0) || 0;
     if (!id || !support[id]) {
       return send(res, 200, { ok: true, messages: [], human: false, status: 'none' });
@@ -521,6 +540,7 @@ async function handleApi(req, res, url) {
     return send(res, 200, {
       ok: true,
       human: !!thread.human,
+      waitingHuman: !!thread.waitingHuman,
       status: thread.status,
       ...publicThread(thread, since)
     });
@@ -529,19 +549,27 @@ async function handleApi(req, res, url) {
   if (url.pathname === '/api/support/threads' && req.method === 'GET') {
     if (!adminOk(req, url)) return send(res, 401, { ok: false, error: 'unauthorized' });
     const list = Object.values(support)
-      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .sort((a, b) => {
+        const aw = (a.waitingHuman ? 2 : 0) + (a.unreadAdmin ? 1 : 0);
+        const bw = (b.waitingHuman ? 2 : 0) + (b.unreadAdmin ? 1 : 0);
+        if (bw !== aw) return bw - aw;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      })
       .slice(0, 100)
       .map((t) => {
+        const lastUser = [...(t.messages || [])].reverse().find((m) => m.role === 'user');
         const last = (t.messages || [])[t.messages.length - 1];
         return {
           id: t.id,
           email: t.email || '',
           status: t.status,
           human: !!t.human,
+          waitingHuman: !!t.waitingHuman,
           unreadAdmin: t.unreadAdmin || 0,
           updatedAt: t.updatedAt,
           page: t.page || '',
-          preview: last ? String(last.text || '').slice(0, 100) : '',
+          preview: lastUser ? String(lastUser.text || '').slice(0, 100)
+            : (last ? String(last.text || '').slice(0, 100) : ''),
           lastRole: last ? last.role : '',
           count: (t.messages || []).length
         };
@@ -550,13 +578,14 @@ async function handleApi(req, res, url) {
       ok: true,
       total: list.length,
       open: list.filter((t) => t.status === 'open').length,
+      waiting: list.filter((t) => t.waitingHuman && t.status === 'open').length,
       threads: list
     });
   }
 
   if (url.pathname === '/api/support/thread' && req.method === 'GET') {
     if (!adminOk(req, url)) return send(res, 401, { ok: false, error: 'unauthorized' });
-    const id = String(url.searchParams.get('id') || '').slice(0, 64);
+    const id = String(url.searchParams.get('id') || '').slice(0, 140);
     const thread = support[id];
     if (!thread) return send(res, 404, { ok: false, error: 'not_found' });
     thread.unreadAdmin = 0;
@@ -568,6 +597,7 @@ async function handleApi(req, res, url) {
         email: thread.email || '',
         status: thread.status,
         human: !!thread.human,
+        waitingHuman: !!thread.waitingHuman,
         page: thread.page || '',
         ua: thread.ua || '',
         createdAt: thread.createdAt,
@@ -582,12 +612,13 @@ async function handleApi(req, res, url) {
     if (!adminOk(req, url) && body.key !== ADMIN_KEY) {
       return send(res, 401, { ok: false, error: 'unauthorized' });
     }
-    const id = String(body.id || '').slice(0, 64);
+    const id = String(body.id || '').slice(0, 140);
     const text = String(body.message || '').trim().slice(0, 700);
     if (!id || !support[id] || !text) return send(res, 400, { ok: false, error: 'invalid' });
     const now = Date.now();
     const thread = support[id];
     thread.human = true;
+    thread.waitingHuman = false;
     thread.status = 'open';
     thread.updatedAt = now;
     thread.messages.push({
@@ -607,7 +638,7 @@ async function handleApi(req, res, url) {
     if (!adminOk(req, url) && body.key !== ADMIN_KEY) {
       return send(res, 401, { ok: false, error: 'unauthorized' });
     }
-    const id = String(body.id || '').slice(0, 64);
+    const id = String(body.id || '').slice(0, 140);
     if (!id || !support[id]) return send(res, 404, { ok: false });
     support[id].status = 'closed';
     support[id].updatedAt = Date.now();

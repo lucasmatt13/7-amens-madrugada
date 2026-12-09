@@ -62,22 +62,31 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 .tab.is-on{background:#e2c47a;color:#2a2118;border-color:#e2c47a}
 .section[hidden]{display:none !important}
 .dot{width:8px;height:8px;border-radius:50%;background:#6ecf8a;display:inline-block;margin-right:6px;box-shadow:0 0 0 4px rgba(110,207,138,.15)}
-.support-layout{display:grid;grid-template-columns:280px 1fr;gap:12px;min-height:420px}
+.support-layout{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:14px;align-items:stretch}
 @media(max-width:760px){.support-layout{grid-template-columns:1fr}}
-.support-threads{max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:8px}
-.support-thread-btn{text-align:left;padding:12px;border-radius:14px;border:1px solid #4a3a2c;background:#1c1612;color:inherit;font:inherit;cursor:pointer}
-.support-thread-btn.is-on{border-color:#e2c47a;background:#2a211a}
-.support-thread-btn strong{display:block;font-size:13px;margin-bottom:4px}
-.support-thread-btn span{display:block;font-size:12px;color:#cbbba8;line-height:1.4}
-.support-chat-view{display:flex;flex-direction:column;gap:10px;min-height:420px}
-.support-chat-log{flex:1;min-height:280px;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#1c1612;border:1px solid #4a3a2c}
-.support-bubble{max-width:92%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;white-space:pre-wrap}
-.support-bubble.user{align-self:flex-end;background:#5b4532}
-.support-bubble.bot{align-self:flex-start;background:#3a2d24}
-.support-bubble.agent{align-self:flex-start;background:#2f4a34;border:1px solid #4f7a58}
-.support-bubble small{display:block;opacity:.7;font-size:11px;margin-bottom:4px}
-.support-reply-row{display:grid;grid-template-columns:1fr auto;gap:8px}
-.badge-unread{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e2c47a;color:#2a2118;font:800 11px Manrope,sans-serif;margin-left:6px}
+.support-threads{max-height:560px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.support-thread-btn{text-align:left;padding:12px 12px 10px;border-radius:14px;border:1px solid #4a3a2c;background:#1c1612;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.support-thread-btn.is-on{border-color:#e2c47a;background:#32261c}
+.support-thread-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.support-thread-name{font-size:13px;font-weight:800;color:#f4ebe0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.support-thread-flags{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.support-thread-preview{font-size:12px;color:#cbbba8;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.support-thread-meta{font-size:11px;color:#9a8774}
+.support-chat-view{display:flex;flex-direction:column;gap:10px;min-height:480px;border:1px solid #4a3a2c;border-radius:16px;background:#211912;padding:12px}
+.support-chat-head{display:flex;flex-direction:column;gap:2px;padding:2px 4px 8px;border-bottom:1px solid #3a2d24}
+.support-chat-head strong{font-size:14px;color:#f4ebe0}
+.support-chat-head span{font-size:12px;color:#cbbba8}
+.support-chat-log{flex:1;min-height:260px;max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px 4px}
+.support-bubble{max-width:88%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.support-bubble.user{align-self:flex-end;background:#5b4532;color:#fff5e5}
+.support-bubble.bot{align-self:flex-start;background:#3a2d24;color:#f4ebe0}
+.support-bubble.agent{align-self:flex-start;background:#2f4a34;color:#e8f5ea;border:1px solid #4f7a58}
+.support-bubble small{display:block;opacity:.75;font-size:11px;margin-bottom:4px}
+.support-reply-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.support-reply-row textarea{min-height:52px;max-height:120px;resize:vertical}
+.support-empty{margin:auto;text-align:center;color:#cbbba8;font-size:13px;padding:40px 16px}
+.badge-unread{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e2c47a;color:#2a2118;font:800 11px Manrope,sans-serif}
+.pill.wait{background:#5a3d18;color:#f0d08a}
 </style>
 </head>
 <body>
@@ -180,19 +189,28 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 
       <div class="section" data-section="suporte" hidden>
         <div class="admin-card">
-          <h2>Conversas de suporte</h2>
-          <p class="admin-meta" id="support-resumo">Carregando…</p>
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+            <div>
+              <h2>Conversas de suporte</h2>
+              <p class="admin-meta" id="support-resumo">Carregando…</p>
+            </div>
+            <button type="button" class="ghost" id="btn-support-refresh" style="height:40px;padding:0 14px">Atualizar</button>
+          </div>
           <div class="support-layout">
             <div class="support-threads" id="support-threads"></div>
             <div class="support-chat-view">
-              <p class="admin-meta" id="support-thread-meta">Selecione uma conversa à esquerda.</p>
-              <div class="support-chat-log" id="support-chat-log"></div>
+              <div class="support-chat-head" id="support-chat-head">
+                <strong id="support-thread-title">Nenhuma conversa selecionada</strong>
+                <span id="support-thread-meta">Escolha uma conversa à esquerda para ver o histórico e responder.</span>
+              </div>
+              <div class="support-chat-log" id="support-chat-log">
+                <div class="support-empty">As mensagens do membro e do bot aparecem aqui.</div>
+              </div>
               <div class="support-reply-row">
-                <textarea id="support-reply" placeholder="Escreva uma resposta manual para o membro…" maxlength="700"></textarea>
+                <textarea id="support-reply" placeholder="Resposta do atendente para o membro…" maxlength="700"></textarea>
                 <button type="button" id="btn-support-reply">Enviar</button>
               </div>
               <div class="admin-actions">
-                <button type="button" class="ghost" id="btn-support-refresh">Atualizar</button>
                 <button type="button" class="ghost" id="btn-support-close">Encerrar conversa</button>
               </div>
               <p class="admin-status" id="support-status"></p>
@@ -468,7 +486,9 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       const r = await fetch('/api/support/threads?key=' + encodeURIComponent(SENHA), { cache: 'no-store' });
       const j = await r.json();
       if (!j.ok) throw new Error('fail');
-      const unread = (j.threads || []).reduce((n, t) => n + (t.unreadAdmin || 0), 0);
+      const threads = j.threads || [];
+      const unread = threads.reduce((n, t) => n + (t.unreadAdmin || 0), 0)
+        + threads.filter((t) => t.waitingHuman).length;
       const badge = document.getElementById('badge-suporte');
       if (unread > 0) {
         badge.hidden = false;
@@ -477,55 +497,92 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
         badge.hidden = true;
       }
       document.getElementById('support-resumo').textContent =
-        `${j.open || 0} aberto(s) · ${j.total || 0} no total`;
+        `${j.open || 0} aberto(s) · ${j.waiting || 0} pedindo atendente · ${j.total || 0} no total`;
 
       const box = document.getElementById('support-threads');
-      if (!j.threads.length) {
-        box.innerHTML = '<p class="admin-meta">Nenhuma conversa ainda. Quando o membro abrir o chat, aparece aqui.</p>';
-      } else {
-        box.innerHTML = j.threads.map((t) => `
-          <button type="button" class="support-thread-btn ${selectedSupportId === t.id ? 'is-on' : ''}" data-id="${esc(t.id)}">
-            <strong>${esc(t.email || t.id.slice(0, 8))} ${t.status === 'open' ? '<span class="pill on">aberto</span>' : '<span class="pill">fechado</span>'}${t.unreadAdmin ? `<span class="badge-unread">${t.unreadAdmin}</span>` : ''}</strong>
-            <span>${esc(t.preview || 'Sem mensagens')}</span>
-            <span>${fmtData(t.updatedAt)} · ${t.count || 0} msgs${t.human ? ' · humano' : ' · auto'}</span>
-          </button>
-        `).join('');
-        box.querySelectorAll('.support-thread-btn').forEach((btn) => {
-          btn.addEventListener('click', () => abrirConversa(btn.dataset.id));
-        });
+      if (!threads.length) {
+        box.innerHTML = '<p class="admin-meta">Nenhuma conversa ainda. Quando o membro mandar mensagem no chat, aparece aqui.</p>';
+        if (!silent) {
+          selectedSupportId = null;
+          document.getElementById('support-thread-title').textContent = 'Nenhuma conversa';
+          document.getElementById('support-thread-meta').textContent = 'Aguardando mensagens dos membros.';
+          document.getElementById('support-chat-log').innerHTML =
+            '<div class="support-empty">As mensagens do membro e do bot aparecem aqui.</div>';
+        }
+        return;
       }
-      if (selectedSupportId && !silent) await abrirConversa(selectedSupportId);
-      else if (selectedSupportId) await abrirConversa(selectedSupportId, true);
-    } catch {
+
+      if (!selectedSupportId || !threads.some((t) => t.id === selectedSupportId)) {
+        selectedSupportId = threads[0].id;
+      }
+
+      box.innerHTML = threads.map((t) => {
+        const label = t.email || (t.id.startsWith('e:') ? t.id.slice(2) : ('Sessão ' + t.id.slice(0, 8)));
+        const flag = t.waitingHuman
+          ? '<span class="pill wait">humano</span>'
+          : (t.status === 'open' ? '<span class="pill on">aberto</span>' : '<span class="pill">fechado</span>');
+        const unreadBadge = t.unreadAdmin ? `<span class="badge-unread">${t.unreadAdmin}</span>` : '';
+        return `
+          <button type="button" class="support-thread-btn ${selectedSupportId === t.id ? 'is-on' : ''}" data-id="${esc(t.id)}">
+            <div class="support-thread-top">
+              <span class="support-thread-name">${esc(label)}</span>
+              <span class="support-thread-flags">${flag}${unreadBadge}</span>
+            </div>
+            <span class="support-thread-preview">${esc(t.preview || 'Sem mensagens')}</span>
+            <span class="support-thread-meta">${fmtData(t.updatedAt)} · ${t.count || 0} msgs · ${t.human ? 'atendente' : 'bot'}</span>
+          </button>`;
+      }).join('');
+
+      box.querySelectorAll('.support-thread-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          if (id) abrirConversa(id);
+        });
+      });
+
+      await abrirConversa(selectedSupportId, !!silent);
+    } catch (err) {
       if (!silent) {
         document.getElementById('support-resumo').textContent = 'Não foi possível carregar o suporte.';
+        document.getElementById('support-status').textContent = 'Erro ao listar conversas.';
       }
     }
   }
 
   async function abrirConversa(id, quiet) {
+    if (!id) return;
     selectedSupportId = id;
     document.querySelectorAll('.support-thread-btn').forEach((b) => {
-      b.classList.toggle('is-on', b.dataset.id === id);
+      b.classList.toggle('is-on', b.getAttribute('data-id') === id);
     });
     try {
-      const r = await fetch('/api/support/thread?id=' + encodeURIComponent(id) + '&key=' + encodeURIComponent(SENHA), { cache: 'no-store' });
+      const r = await fetch(
+        '/api/support/thread?id=' + encodeURIComponent(id) + '&key=' + encodeURIComponent(SENHA),
+        { cache: 'no-store' }
+      );
       const j = await r.json();
       if (!j.ok || !j.thread) throw new Error('fail');
       const t = j.thread;
+      const title = t.email || (t.id.startsWith('e:') ? t.id.slice(2) : ('Sessão ' + t.id.slice(0, 8)));
+      document.getElementById('support-thread-title').textContent = title;
       document.getElementById('support-thread-meta').textContent =
-        `${t.email || 'sem e-mail'} · ${t.page || '—'} · ${t.human ? 'atendimento humano' : 'bot automático'} · ${t.status}`;
+        `${t.page || 'app'} · ${t.waitingHuman ? 'pediu atendente' : (t.human ? 'atendente ativo' : 'bot automático')} · ${t.status}`;
       const log = document.getElementById('support-chat-log');
-      log.innerHTML = (t.messages || []).map((m) => `
-        <div class="support-bubble ${m.role === 'user' ? 'user' : (m.role === 'agent' ? 'agent' : 'bot')}">
-          <small>${m.role === 'user' ? 'Membro' : (m.role === 'agent' ? 'Você (admin)' : 'Bot')} · ${fmtData(m.at)}</small>
-          ${esc(m.text)}
-        </div>
-      `).join('') || '<p class="admin-meta">Sem mensagens.</p>';
-      log.scrollTop = log.scrollHeight;
+      const msgs = t.messages || [];
+      if (!msgs.length) {
+        log.innerHTML = '<div class="support-empty">Sem mensagens nesta conversa.</div>';
+      } else {
+        log.innerHTML = msgs.map((m) => `
+          <div class="support-bubble ${m.role === 'user' ? 'user' : (m.role === 'agent' ? 'agent' : 'bot')}">
+            <small>${m.role === 'user' ? 'Membro' : (m.role === 'agent' ? 'Você (admin)' : 'Bot')} · ${fmtData(m.at)}</small>
+            ${esc(m.text)}
+          </div>
+        `).join('');
+        log.scrollTop = log.scrollHeight;
+      }
       if (!quiet) document.getElementById('support-status').textContent = '';
     } catch {
-      document.getElementById('support-status').textContent = 'Falha ao abrir conversa.';
+      document.getElementById('support-status').textContent = 'Falha ao abrir conversa. Clique em Atualizar.';
     }
   }
 
