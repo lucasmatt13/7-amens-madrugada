@@ -59,13 +59,26 @@
       .sort((a, b) => a - b);
   }
 
+  function introFeita() {
+    const data = ler();
+    return !!(data.dias && data.dias['0']);
+  }
+
   function resumo() {
     const feitos = diasFeitos();
     const total = 7;
     const concluidos = feitos.length;
     const proximo = [1, 2, 3, 4, 5, 6, 7].find((n) => !feitos.includes(n)) || null;
     const pct = Math.round((concluidos / total) * 100);
-    return { feitos, concluidos, total, proximo, pct, streak: calcularStreak(feitos) };
+    return {
+      feitos,
+      concluidos,
+      total,
+      proximo,
+      pct,
+      streak: calcularStreak(feitos),
+      introFeita: introFeita()
+    };
   }
 
   function calcularStreak(feitos) {
@@ -94,6 +107,7 @@
     ler,
     marcarDia,
     diasFeitos,
+    introFeita,
     resumo,
     lerLembrete,
     salvarLembrete,

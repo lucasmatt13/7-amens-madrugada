@@ -107,14 +107,16 @@
   const feitos = (window.PROGRESSO && PROGRESSO.diasFeitos()) || [];
   const feitoSet = new Set(feitos);
   const dataProg = (window.PROGRESSO && PROGRESSO.ler()) || {};
-  const introFeita = !!(dataProg.dias && dataProg.dias['0']);
+  const introFeita = window.PROGRESSO
+    ? PROGRESSO.introFeita()
+    : !!(dataProg.dias && dataProg.dias['0']);
   let proximo = null;
   if (window.PROGRESSO) {
     const r = PROGRESSO.resumo();
     proximo = r.proximo;
   }
-  // Se ainda não fez a intro, o próximo passo visual é o dia 0
-  const destaque = !introFeita && feitos.length === 0 ? 0 : proximo;
+  // Se ainda não fez a intro, o próximo passo visual é o dia 0; senão o próximo dia da jornada
+  const destaque = !introFeita ? 0 : (proximo || (feitos.length ? null : 1));
 
   let html = '';
   for (let i = 0; i <= 7; i++) {

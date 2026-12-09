@@ -216,6 +216,7 @@
     v.addEventListener('progress', () => {
       if (waitingForBuffer && bufferedAhead(v) >= BUFFER_TARGET) tryPlay();
     });
+    let nearEndSent = false;
     v.addEventListener('timeupdate', () => {
       if (waitingForBuffer) return;
       const ahead = bufferedAhead(v);
@@ -227,6 +228,14 @@
       }
       esp(0);
       upd();
+      // marca quase no fim (80%) para liberar próximo passo mesmo se o ended falhar no iOS
+      try {
+        const d = v.duration || 0;
+        if (!nearEndSent && unmuted && d > 5 && (v.currentTime / d) >= 0.8) {
+          nearEndSent = true;
+          box.dispatchEvent(new CustomEvent('svp:nearend', { bubbles: true }));
+        }
+      } catch (_) {}
     });
     v.addEventListener('waiting', () => {
       waitingForBuffer = true;

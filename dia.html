@@ -99,7 +99,7 @@
 <script src="js/trava.js?v=8"></script>
 <script src="js/materiais.js?v=8"></script>
 <script src="js/tocador.js?v=8"></script>
-<script src="js/player.js?v=9"></script>
+<script src="js/player.js?v=10"></script>
 <script>
   const params = new URLSearchParams(window.location.search);
   // Fallback se o host limpar a query (clean URLs / redirecionamento)
@@ -222,10 +222,17 @@
       <button class="cta-btn" type="button" id="btn-marcar-dia" style="display:${(!materialKey && diaNum >= 1 && diaNum <= 7) ? 'inline-flex' : 'none'};">Marcar este dia como feito</button>
 
       ${(!materialKey && diaNum === 0) ? `
-      <a class="cta-btn" id="btn-ir-oracoes" href="novena.html" style="text-decoration:none;text-align:center;">
-        Ir para as orações
-      </a>
-      <p class="subtext" style="text-align:center;margin:0;">Abra a lista dos 7 dias e continue a jornada.</p>
+      <div id="intro-next" class="intro-next">
+        <p class="intro-next-kicker">Próximo passo</p>
+        <h2 class="intro-next-title">Começar as orações</h2>
+        <p class="intro-next-text">Assista o vídeo e toque abaixo para abrir a lista dos 7 dias. Seu progresso da introdução será marcado.</p>
+        <a class="cta-btn" id="btn-ir-oracoes" href="novena.html" style="text-decoration:none;text-align:center;width:100%;box-sizing:border-box;">
+          Ir para as orações
+        </a>
+        <a class="material-btn" id="btn-ir-dia1" href="dia.html?dia=1#dia=1" style="width:100%;box-sizing:border-box;justify-content:center;text-decoration:none;">
+          Abrir Dia 1 agora
+        </a>
+      </div>
       ` : `
       <a class="banner" id="btn-banner-oracoes" href="novena.html" style="text-decoration:none;display:flex;">
         <span>Faça as orações na ordem e nos horários corretos</span>
@@ -444,6 +451,19 @@
     }
   }
 </script>
+<style>
+.intro-next{margin-top:8px;padding:18px 16px;border-radius:18px;background:#3c2b20;color:#f7f1e8;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px rgba(40,24,14,.2)}
+.intro-next.is-ready{outline:2px solid #e2c47a;outline-offset:2px}
+.intro-next-kicker{margin:0;font:800 11px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e2c47a}
+.intro-next-title{margin:0;font:700 22px Literata,Georgia,serif}
+.intro-next-text{margin:0;font:500 14px Manrope,sans-serif;line-height:1.45;color:#e8dcc8}
+.intro-next .cta-btn{background:#e2c47a;color:#2a2118}
+.intro-next .material-btn{background:transparent;border:1px solid #7a6552;color:#f7f1e8}
+.dia-next-bar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:40;padding:14px;border-radius:16px;background:#3c2b20;color:#f7f1e8;box-shadow:0 16px 40px rgba(0,0,0,.35);display:none;flex-direction:column;gap:10px}
+.dia-next-bar.show{display:flex}
+.dia-next-bar p{margin:0;font:600 14px Manrope,sans-serif;line-height:1.4}
+.dia-next-bar a,.dia-next-bar button{min-height:48px;border:0;border-radius:12px;background:#e2c47a;color:#2a2118;font:800 15px Manrope,sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+</style>
 <script src="js/progresso.js"></script>
 <script>
   (function () {
@@ -460,10 +480,35 @@
     const n = diaAtual();
     const btn = document.getElementById('btn-marcar-dia');
     const irOracoes = document.getElementById('btn-ir-oracoes');
+    const irDia1 = document.getElementById('btn-ir-dia1');
+    const introBox = document.getElementById('intro-next');
+    let avancou = false;
 
     function marcarIntro() {
       if (!window.PROGRESSO) return;
       PROGRESSO.marcarDia(0);
+    }
+
+    function mostrarProximoIntro() {
+      marcarIntro();
+      if (introBox) introBox.classList.add('is-ready');
+      if (irOracoes) {
+        irOracoes.textContent = 'Continuar para as orações';
+        irOracoes.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      let bar = document.getElementById('dia-next-bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'dia-next-bar';
+        bar.className = 'dia-next-bar';
+        bar.innerHTML = `
+          <p>Introdução concluída. Pronto para as orações.</p>
+          <a href="novena.html" id="bar-go-novena">Ir para as orações</a>
+        `;
+        document.body.appendChild(bar);
+        bar.querySelector('#bar-go-novena').addEventListener('click', marcarIntro);
+      }
+      bar.classList.add('show');
     }
 
     if (btn && window.PROGRESSO && n >= 1 && n <= 7) {
@@ -481,22 +526,14 @@
       });
     }
 
-    if (irOracoes) {
-      irOracoes.addEventListener('click', () => {
-        marcarIntro();
-      });
-    }
+    if (irOracoes) irOracoes.addEventListener('click', marcarIntro);
+    if (irDia1) irDia1.addEventListener('click', marcarIntro);
 
-    // Ao terminar o vídeo da introdução, marca progresso e vai para a lista
-    document.addEventListener('svp:ended', () => {
+    function onVideoDone() {
+      if (avancou) return;
+      avancou = true;
       if (n === 0) {
-        marcarIntro();
-        const cta = document.getElementById('btn-ir-oracoes');
-        if (cta) {
-          cta.textContent = 'Continuar para as orações';
-          cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        setTimeout(() => { location.href = 'novena.html'; }, 1200);
+        mostrarProximoIntro();
         return;
       }
       if (n >= 1 && n <= 7 && window.PROGRESSO) {
@@ -507,9 +544,23 @@
           btn.style.opacity = '0.75';
         }
         const next = n < 7 ? ('dia.html?dia=' + (n + 1) + '#dia=' + (n + 1)) : 'novena.html';
-        setTimeout(() => { location.href = next; }, 900);
+        let bar = document.getElementById('dia-next-bar');
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.id = 'dia-next-bar';
+          bar.className = 'dia-next-bar';
+          document.body.appendChild(bar);
+        }
+        bar.innerHTML = `
+          <p>Dia ${n} concluído.</p>
+          <a href="${next}">${n < 7 ? ('Abrir Dia ' + (n + 1)) : 'Voltar à jornada'}</a>
+        `;
+        bar.classList.add('show');
       }
-    });
+    }
+
+    document.addEventListener('svp:ended', onVideoDone);
+    document.addEventListener('svp:nearend', onVideoDone);
   })();
 </script>
 <script src="js/app.js"></script>
