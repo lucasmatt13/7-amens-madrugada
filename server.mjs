@@ -74,59 +74,131 @@ function saveSupport() {
 
 function supportAutoReply(payload) {
   const msg = String(payload.message || '').toLowerCase();
-  if (payload.action === 'human' || /atendente|humano|pessoa real|falar com (alguém|alguem|vocês|voces)/.test(msg)) {
+
+  if (
+    payload.action === 'human' ||
+    /quero ser atendido|atendido por um (ser )?humano|falar com (um )?humano|atendente humano|pessoa real|falar com (alguém|alguem) da equipe/.test(msg)
+  ) {
     return {
-      message: 'Perfeito — avisei a equipe. Pode escrever aqui o que precisa; um atendente vê esta conversa no painel e responde por este chat.',
+      message: 'Combinado. Chamei um atendente humano.\nEscreva com calma o que precisa — a equipe responde por este mesmo chat.',
       state: 'waiting_human',
-      waitingHuman: true
+      waitingHuman: true,
+      showFollowUp: false
     };
   }
+
   if (payload.action === 'refund') {
     const email = String(payload.email || '').trim();
     const proto = 'R' + Date.now().toString().slice(-8);
     return {
-      message: `Pedido de reembolso registrado para ${email}.\nProtocolo ${proto}.\nNossa equipe analisa em até 3 dias úteis e responde neste e-mail.`,
+      message: `Pronto. Pedido de reembolso registrado.\nE-mail: ${email}\nProtocolo: ${proto}\nPrazo de análise: até 3 dias úteis.`,
       protocol: proto,
       refundForm: false,
-      state: 'refund_done'
+      state: 'refund_done',
+      showFollowUp: true
     };
   }
-  if (/reembolso|estorno|devolver|cancelar compra|cancelar pedido/.test(msg)) {
+
+  if (/reembolso|estorno|devolver|cancelar compra|cancelar pedido|quero meu dinheiro/.test(msg)) {
     return {
-      message: 'Sem problema. Para o reembolso, me informe o e-mail usado na compra — pode digitar aqui ou abrir o formulário.',
+      message: 'Entendi. Para localizar sua compra, informe o e-mail usado no pagamento.\nPode digitar aqui ou abrir o formulário abaixo.',
       refundForm: true,
-      state: 'refund'
+      state: 'refund',
+      showFollowUp: false
     };
   }
-  if (/d[uú]vida sobre o produto|sobre o produto|como funciona|o que (é|e) o app|o que recebo|jornada|7 am[eé]ns|conte[uú]do/.test(msg)) {
+
+  if (/instalar|tela inicial|pwa|ícone|icone|adicionar ao/.test(msg)) {
     return {
-      message: 'Você tem a jornada dos 7 Améns (introdução + 7 dias de oração), a Central dos Quatro Arcanjos, o Cântico Angelical e os bônus Diário dos 7 Améns e Família em Oração — tudo nesta área de membros.\n\nQuer que eu te leve até a jornada agora?',
+      message: 'Para usar como app:\n• iPhone: Safari → Compartilhar → Adicionar à Tela de Início\n• Android: Chrome → menu ⋮ → Instalar app / Adicionar à tela inicial\n\nDepois abra pelo ícone — fica mais rápido e estável.',
+      links: [{ href: 'tutorial.html', label: 'Ver tutorial passo a passo' }],
+      state: 'install',
+      showFollowUp: true
+    };
+  }
+
+  if (/notifica|aviso|lembrete|salmo do dia/.test(msg)) {
+    return {
+      message: 'Na home, toque no sino e ative as notificações. Você pode escolher o horário do lembrete da madrugada e receber o Salmo do dia.\nSe o navegador bloquear, permita avisos nas configurações do celular.',
+      state: 'notify',
+      showFollowUp: true
+    };
+  }
+
+  if (/arcanjo|miguel|gabriel|rafael|uriel|prote[cç][aã]o/.test(msg)) {
+    return {
+      message: 'Na Central dos Quatro Arcanjos você encontra orações de proteção, cura e sabedoria. Abra pelo card “Quatro Arcanjos” na home ou na aba Extras.',
+      links: [{ href: 'arcanjos.html', label: 'Abrir Quatro Arcanjos' }],
+      state: 'arcanjos',
+      showFollowUp: true
+    };
+  }
+
+  if (/c[aâ]ntico|angelical/.test(msg)) {
+    return {
+      message: 'O Cântico Angelical tem 7 dias com áudio guiado. Entre pelo card na home ou pela aba Extras e siga um dia por vez.',
+      links: [{ href: 'cantico.html', label: 'Abrir Cântico Angelical' }],
+      state: 'cantico',
+      showFollowUp: true
+    };
+  }
+
+  if (/b[oô]nus|di[aá]rio|fam[ií]lia em ora[cç][aã]o|21 dias/.test(msg)) {
+    return {
+      message: 'Seus bônus estão inclusos:\n• Diário dos 7 Améns (21 dias)\n• Família em Oração\n\nNa home, role até “Incluído no seu acesso”, ou abra pela aba Mais.',
+      links: [{ href: 'bonus.html', label: 'Ver bônus inclusos' }],
+      state: 'bonus',
+      showFollowUp: true
+    };
+  }
+
+  if (/qual dia|que dia|perdi|progresso|continuei|continuar|marcar|conclu[ií]/.test(msg)) {
+    return {
+      message: 'Seu progresso fica salvo no e-mail de acesso. Na home, o card principal mostra o próximo dia. Também dá para abrir a Jornada e ver os dias liberados/concluídos.',
+      links: [{ href: 'novena.html', label: 'Abrir jornada' }],
+      state: 'progress',
+      showFollowUp: true
+    };
+  }
+
+  if (/d[uú]vida sobre o produto|sobre o produto|como funciona|o que (é|e) (o app|isso)|o que recebo|o que tem|jornada|7 am[eé]ns|como usar/.test(msg)) {
+    return {
+      message: 'Este é o app dos 7 Améns da Madrugada. Você tem:\n1) Jornada principal (introdução + 7 orações)\n2) Quatro Arcanjos\n3) Cântico Angelical\n4) Bônus Diário e Família em Oração\n\nComece pela jornada principal, um dia por vez.',
+      links: [{ href: 'novena.html', label: 'Começar a jornada' }],
+      state: 'product',
+      showFollowUp: true
+    };
+  }
+
+  if (/acesso|liberar|não consigo|nao consigo|login|entrar|trancad|bloquead|e-?mail de acesso/.test(msg)) {
+    return {
+      message: 'Seu acesso é esta área de membros (com o e-mail que você informou na entrada).\nNa home: “7 Orações Sagradas”, “Quatro Arcanjos” ou “Cântico Angelical”.\nSe algo aparecer trancado, costuma ser conteúdo extra separado — o restante já está liberado.',
       links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
-      state: 'product'
+      state: 'access',
+      showFollowUp: true
     };
   }
-  if (/acesso|liberar|não consigo|nao consigo|login|entrar|trancad|bloquead/.test(msg)) {
+
+  if (/áudio|audio|vídeo|video|ouvir|tocar|som|player|mudo|sem som/.test(msg)) {
     return {
-      message: 'Seu acesso é esta área de membros. Na tela inicial toque em “7 Orações Sagradas”, “Quatro Arcanjos” ou “Cântico Angelical”. Item trancado costuma ser extra separado.',
-      links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
-      state: 'access'
+      message: 'Abra o dia e toque em “Clique para ouvir”.\nSe ficar sem som: tire o modo silencioso do celular, atualize a página e, se precisar, abra pelo ícone instalado na tela inicial.',
+      state: 'media',
+      showFollowUp: true
     };
   }
-  if (/áudio|audio|vídeo|video|ouvir|tocar|som|player/.test(msg)) {
+
+  if (/horário|horario|madrugada|4h|quando rezar|que horas|que hora/.test(msg)) {
     return {
-      message: 'Abra o dia desejado e toque em “Clique para ouvir” para liberar o som. Se travar, atualize a página ou reinstale o app pela tela inicial.',
-      state: 'media'
+      message: 'O recomendado é entre 4h e 7h da manhã, uma oração por dia, na ordem.\nSe não der nesse horário, reze assim que acordar — a constância vale mais que o relógio.',
+      state: 'schedule',
+      showFollowUp: true
     };
   }
-  if (/horário|horario|madrugada|4h|quando rezar|que horas/.test(msg)) {
-    return {
-      message: 'O ideal é entre 4h e 7h da manhã, uma oração por dia, na ordem. Se não der, reze assim que acordar — constância importa mais que o relógio.',
-      state: 'schedule'
-    };
-  }
+
   return {
-    message: 'Posso ajudar com o app, acesso, áudio/vídeo, horário da oração ou reembolso.\nUse os atalhos acima ou escreva sua dúvida. Se preferir pessoa, toque em “Falar com atendente”.',
-    state: 'faq'
+    message: 'Posso te ajudar agora com as dúvidas mais comuns: como usar o app, acesso, áudio, horário, instalação, notificações, arcanjos, cântico, bônus ou reembolso.\n\nToque num atalho acima ou descreva sua dúvida. Se nada disso resolver, você pode pedir atendimento humano.',
+    state: 'faq',
+    showFollowUp: true
   };
 }
 
@@ -510,7 +582,8 @@ async function handleApi(req, res, url) {
           refundForm: auto.refundForm,
           state: auto.state,
           links: auto.links,
-          protocol: auto.protocol
+          protocol: auto.protocol,
+          showFollowUp: auto.showFollowUp !== false && !auto.waitingHuman
         }
       });
       if (auto.state) thread.state = auto.state;
@@ -662,9 +735,13 @@ function serveStatic(req, res, url) {
   }
 
   const type = contentType(file);
-  const cache = /\.(css|js|woff2|png|jpg|jpeg|svg|webp|mp3|mp4|pdf)$/i.test(file)
-    ? 'public, max-age=604800'
-    : (file.endsWith('sw.js') || file.endsWith('.webmanifest') ? 'no-cache' : 'no-cache');
+  const base = path.basename(file).toLowerCase();
+  // sw.js NÃO pode cair na regra geral de .js (senão fica 7 dias em cache e trava o app)
+  const cache = (base === 'sw.js' || base.endsWith('.webmanifest'))
+    ? 'no-cache, no-store, must-revalidate'
+    : (/\.(css|js|woff2|png|jpg|jpeg|svg|webp|mp3|mp4|pdf)$/i.test(file)
+      ? 'public, max-age=604800'
+      : 'no-cache');
 
   res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache });
   fs.createReadStream(file).pipe(res);

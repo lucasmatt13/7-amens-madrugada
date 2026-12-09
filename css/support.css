@@ -23,7 +23,12 @@
 .support-message-agent{background:#e8f0e4;border:1px solid #b7d0ad}
 .support-agent-tag{display:block;font-size:11px;font-weight:800;color:#2f5a34;margin-bottom:4px;letter-spacing:.02em}
 .support-message a{display:block;margin-top:9px;font-size:13px;font-weight:800;color:#6c4512;text-decoration:underline;overflow-wrap:anywhere}
-.support-quick button[data-action="human"]{border-color:#3c2b20;background:#3c2b20;color:#fff3dc}
+.support-follow{margin:0 18px 12px;padding:12px 14px;border-radius:14px;background:#f3ecdf;border:1px solid #ddc9a7;flex-shrink:0}
+.support-follow[hidden]{display:none}
+.support-follow p{margin:0 0 10px;font:700 13px Manrope,sans-serif;color:#3c2b20}
+.support-follow-actions{display:flex;flex-wrap:wrap;gap:8px}
+.support-follow-actions button{min-height:40px;border-radius:999px;padding:8px 12px;font:700 12px Manrope,sans-serif;cursor:pointer;border:1px solid #d8c5a7;background:#fffaf1;color:#664820}
+.support-follow-actions button[data-follow="human"]{border-color:#3c2b20;background:#3c2b20;color:#fff3dc}
 .support-quick{display:flex;flex-wrap:wrap;gap:8px;padding:4px 18px 12px;flex-shrink:0}
 .support-quick[hidden]{display:none}
 .support-quick button{background:#fffaf1;color:#664820;font:700 12px 'Manrope',sans-serif;border:1px solid #d8c5a7;min-height:40px;border-radius:999px;padding:8px 12px;cursor:pointer}

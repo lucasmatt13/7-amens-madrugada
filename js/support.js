@@ -49,19 +49,28 @@
   dialog.innerHTML = `<div class="support-dialog-inner">
     <header class="support-chat-header">
       <div>
-        <h2 id="support-title">Suporte ao cliente</h2>
-        <p id="support-sub">Atendimento virtual · 7 Améns da Madrugada</p>
+        <h2 id="support-title">Suporte</h2>
+        <p id="support-sub">Assistente virtual · 7 Améns da Madrugada</p>
       </div>
       <button class="support-close" type="button" aria-label="Fechar suporte">×</button>
     </header>
     <div class="support-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversa com o suporte"></div>
-    <div class="support-quick">
-      <button type="button" data-message="Tenho uma dúvida sobre o produto">Dúvida sobre o produto</button>
-      <button type="button" data-message="Não consigo acessar o conteúdo">Problema de acesso</button>
+    <div class="support-quick" id="support-quick">
+      <button type="button" data-message="Como funciona o app?">Como funciona</button>
+      <button type="button" data-message="Não consigo acessar o conteúdo">Acesso</button>
       <button type="button" data-message="Áudio ou vídeo não funciona">Áudio / vídeo</button>
-      <button type="button" data-message="Qual o horário certo para rezar?">Horário da oração</button>
-      <button type="button" data-message="Quero solicitar meu reembolso">Solicitar reembolso</button>
-      <button type="button" data-action="human" data-message="Quero falar com um atendente">Falar com atendente</button>
+      <button type="button" data-message="Qual o horário certo para rezar?">Horário</button>
+      <button type="button" data-message="Como instalar o app na tela inicial?">Instalar app</button>
+      <button type="button" data-message="Como ativar notificações e lembrete?">Notificações</button>
+      <button type="button" data-message="Onde ficam os bônus?">Bônus</button>
+      <button type="button" data-message="Quero solicitar meu reembolso">Reembolso</button>
+    </div>
+    <div class="support-follow" id="support-follow" hidden>
+      <p>Isso resolveu sua dúvida?</p>
+      <div class="support-follow-actions">
+        <button type="button" data-follow="ok">Sim, obrigado</button>
+        <button type="button" data-follow="human">Quero ser atendido por um ser humano</button>
+      </div>
     </div>
     <button type="button" class="support-refund-toggle" hidden>Prefiro preencher o formulário</button>
     <form class="support-refund" hidden>
@@ -77,7 +86,7 @@
     </form>
     <footer class="support-footer">
       <form class="support-compose">
-        <textarea aria-label="Sua mensagem" rows="1" maxlength="700" placeholder="Escreva sua mensagem…"></textarea>
+        <textarea aria-label="Sua mensagem" rows="1" maxlength="700" placeholder="Escreva sua dúvida…"></textarea>
         <button class="support-send" type="submit" aria-label="Enviar mensagem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 7-7 7 7M12 5v15"/></svg>
         </button>
@@ -92,7 +101,8 @@
   const textarea = compose.querySelector('textarea');
   const refund = dialog.querySelector('.support-refund');
   const refundToggle = dialog.querySelector('.support-refund-toggle');
-  const quickOptions = dialog.querySelector('.support-quick');
+  const quickOptions = dialog.querySelector('#support-quick');
+  const followBox = dialog.querySelector('#support-follow');
   const emailInput = refund.querySelector('#support-email');
   const status = dialog.querySelector('.support-status');
   const sub = dialog.querySelector('#support-sub');
@@ -108,8 +118,17 @@
   function setHuman(on) {
     human = !!on;
     sub.textContent = human
-      ? 'Atendente · resposta pelo chat'
-      : 'Atendimento virtual · 7 Améns da Madrugada';
+      ? 'Atendente humano · resposta neste chat'
+      : 'Assistente virtual · 7 Améns da Madrugada';
+  }
+
+  function hideFollow() {
+    followBox.hidden = true;
+  }
+
+  function showFollow() {
+    if (human) return;
+    followBox.hidden = false;
   }
 
   function addBubble(text, role, data = {}, id) {
@@ -146,12 +165,18 @@
       refundToggle.hidden = false;
       textarea.placeholder = auto.refundForm
         ? 'Digite o e-mail usado na compra…'
-        : 'Escreva sua mensagem…';
+        : 'Escreva sua dúvida…';
       refundToggle.textContent = auto.refundForm
         ? 'Prefiro enviar pelo chat'
         : 'Prefiro preencher o formulário';
     }
     if (auto.protocol) refund.reset();
+    if (auto.waitingHuman) {
+      hideFollow();
+      quickOptions.hidden = true;
+    } else if (auto.showFollowUp) {
+      showFollow();
+    }
   }
 
   function rememberSeen(at) {
@@ -171,7 +196,11 @@
       }
       addBubble(m.text, m.role || 'bot', m.data || {}, m.id);
       rememberSeen(m.at);
-      if (m.role === 'agent') setHuman(true);
+      if (m.role === 'agent') {
+        setHuman(true);
+        hideFollow();
+        quickOptions.hidden = true;
+      }
       if (m.data) applyAutoUi(m.data);
     });
   }
@@ -183,58 +212,90 @@
 
   function localSupportReply(payload) {
     const msg = String(payload.message || '').toLowerCase();
-    if (payload.action === 'human' || /atendente|humano|pessoa real/.test(msg)) {
+    if (payload.action === 'human' || /quero ser atendido|atendido por um (ser )?humano|falar com (um )?humano/.test(msg)) {
       return {
-        message: 'Certo! Chamei um atendente. Escreva o que precisa — a equipe responde por este chat.',
-        state: 'waiting_human'
+        message: 'Combinado. Chamei um atendente humano.\nEscreva com calma o que precisa — a equipe responde por este mesmo chat.',
+        state: 'waiting_human',
+        waitingHuman: true,
+        showFollowUp: false
       };
     }
     if (payload.action === 'refund') {
       const email = String(payload.email || '').trim();
       const proto = 'R' + Date.now().toString().slice(-8);
       return {
-        message: `Pedido de reembolso registrado para ${email}.\nProtocolo ${proto}.\nAnálise em até 3 dias úteis.`,
+        message: `Pronto. Pedido de reembolso registrado.\nE-mail: ${email}\nProtocolo: ${proto}\nPrazo: até 3 dias úteis.`,
         protocol: proto,
         refundForm: false,
-        state: 'refund_done'
+        state: 'refund_done',
+        showFollowUp: true
       };
     }
-    if (/reembolso|estorno|devolver|cancelar compra|cancelar pedido/.test(msg)) {
+    if (/reembolso|estorno|devolver|cancelar/.test(msg)) {
       return {
-        message: 'Sem problema. Informe o e-mail usado na compra — digite aqui ou abra o formulário.',
+        message: 'Entendi. Informe o e-mail usado no pagamento — digite aqui ou abra o formulário.',
         refundForm: true,
-        state: 'refund'
+        state: 'refund',
+        showFollowUp: false
       };
     }
-    if (/d[uú]vida sobre o produto|sobre o produto|como funciona|o que (é|e) o app|o que recebo|jornada|7 am[eé]ns|conte[uú]do/.test(msg)) {
+    if (/instalar|tela inicial|pwa|ícone|icone/.test(msg)) {
       return {
-        message: 'Você tem a jornada dos 7 Améns (introdução + 7 dias), a Central dos Quatro Arcanjos, o Cântico Angelical e os bônus Diário e Família em Oração.\n\nQuer abrir a jornada agora?',
-        links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
-        state: 'product'
+        message: 'iPhone: Safari → Compartilhar → Adicionar à Tela de Início.\nAndroid: Chrome → menu → Instalar app.',
+        links: [{ href: 'tutorial.html', label: 'Ver tutorial' }],
+        state: 'install',
+        showFollowUp: true
       };
     }
-    if (/acesso|liberar|não consigo|nao consigo|login|entrar|trancad|bloquead/.test(msg)) {
+    if (/notifica|aviso|lembrete/.test(msg)) {
       return {
-        message: 'Seu acesso é esta área de membros. Na home toque em “7 Orações Sagradas”, “Quatro Arcanjos” ou “Cântico Angelical”. Item trancado costuma ser extra separado.',
-        links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
-        state: 'access'
+        message: 'Na home, toque no sino e ative as notificações para o lembrete da madrugada e o Salmo do dia.',
+        state: 'notify',
+        showFollowUp: true
       };
     }
-    if (/áudio|audio|vídeo|video|ouvir|tocar|som|player/.test(msg)) {
+    if (/b[oô]nus|di[aá]rio|fam[ií]lia/.test(msg)) {
       return {
-        message: 'Abra o dia e toque em “Clique para ouvir”. Se travar, atualize a página ou abra pelo ícone na tela inicial.',
-        state: 'media'
+        message: 'Os bônus Diário dos 7 Améns e Família em Oração estão em “Incluído no seu acesso” na home, ou na aba Mais.',
+        links: [{ href: 'bonus.html', label: 'Ver bônus' }],
+        state: 'bonus',
+        showFollowUp: true
       };
     }
-    if (/horário|horario|madrugada|4h|quando rezar|que horas/.test(msg)) {
+    if (/como funciona|produto|o que (é|e)|o que recebo|jornada|7 am[eé]ns|como usar/.test(msg)) {
       return {
-        message: 'O ideal é entre 4h e 7h da manhã, uma oração por dia, na ordem. Se não der, reze ao acordar — a constância importa mais.',
-        state: 'schedule'
+        message: 'Você tem a jornada dos 7 Améns, Quatro Arcanjos, Cântico Angelical e os bônus. Comece pela jornada, um dia por vez.',
+        links: [{ href: 'novena.html', label: 'Começar a jornada' }],
+        state: 'product',
+        showFollowUp: true
+      };
+    }
+    if (/acesso|liberar|não consigo|nao consigo|login|entrar|trancad/.test(msg)) {
+      return {
+        message: 'Seu acesso é esta área de membros. Na home abra “7 Orações Sagradas”, “Quatro Arcanjos” ou “Cântico Angelical”.',
+        links: [{ href: 'novena.html', label: 'Abrir jornada' }],
+        state: 'access',
+        showFollowUp: true
+      };
+    }
+    if (/áudio|audio|vídeo|video|ouvir|som/.test(msg)) {
+      return {
+        message: 'Abra o dia e toque em “Clique para ouvir”. Se ficar mudo, tire o silencioso do celular e atualize a página.',
+        state: 'media',
+        showFollowUp: true
+      };
+    }
+    if (/horário|horario|madrugada|4h|quando rezar/.test(msg)) {
+      return {
+        message: 'O ideal é entre 4h e 7h. Se não der, reze ao acordar — a constância importa mais.',
+        state: 'schedule',
+        showFollowUp: true
       };
     }
     return {
-      message: 'Posso ajudar com o app, acesso, áudio/vídeo, horário da oração ou reembolso.\nUse os atalhos acima ou escreva sua dúvida. Se preferir pessoa, toque em “Falar com atendente”.',
-      state: 'faq'
+      message: 'Posso ajudar com uso do app, acesso, áudio, horário, instalação, notificações, bônus ou reembolso. Use os atalhos ou descreva sua dúvida.',
+      state: 'faq',
+      showFollowUp: true
     };
   }
 
@@ -259,6 +320,7 @@
         ingestMessages(j.messages || []);
         const userMsgs = (j.messages || []).filter((m) => m.role === 'user').length;
         quickOptions.hidden = userMsgs > 0 || j.human;
+        hideFollow();
       }
     } catch {}
   }
@@ -294,6 +356,7 @@
   async function request(payload, displayed) {
     if (busy) return;
     quickOptions.hidden = true;
+    hideFollow();
     refundToggle.hidden = true;
     busy = true;
     dialog.querySelectorAll('button').forEach((button) => {
@@ -301,13 +364,13 @@
     });
     textarea.disabled = true;
     refund.querySelectorAll('input').forEach((input) => { input.disabled = true; });
-    status.textContent = human || payload.action === 'human'
+    status.textContent = (human || payload.action === 'human')
       ? 'Chamando atendente…'
-      : 'Estou vendo sua mensagem…';
+      : 'Um momento…';
     if (displayed) addBubble(displayed, 'user');
 
     try {
-      await new Promise((r) => setTimeout(r, 380));
+      await new Promise((r) => setTimeout(r, 320));
       const j = await api('/api/support/message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -327,9 +390,10 @@
       if (j && j.ok) {
         setHuman(j.human);
         ingestMessages(j.messages || [], { skipUser: true });
-        applyAutoUi(j.auto);
+        applyAutoUi(j.auto || {});
         if (j.waitingHuman || payload.action === 'human') {
-          status.textContent = 'Aguardando atendente no painel…';
+          status.textContent = 'Aguardando atendente…';
+          hideFollow();
         } else if (j.human && !j.auto) {
           status.textContent = 'Mensagem enviada ao atendente.';
         } else {
@@ -362,7 +426,7 @@
     dialog.showModal();
     openThread().then(() => {
       if (!log.children.length) {
-        addBubble('Oi! Sou o assistente dos 7 Améns.\nComo posso te ajudar hoje?', 'bot');
+        addBubble('Oi! Sou o assistente dos 7 Améns.\nEscolha uma dúvida abaixo ou escreva a sua.', 'bot');
         quickOptions.hidden = false;
       }
     });
@@ -408,10 +472,24 @@
       message: 'Quero registrar a solicitação com o e-mail de compra informado.'
     }, 'Quero registrar a solicitação com o e-mail de compra informado.');
   });
-  dialog.querySelectorAll('[data-message]').forEach((button) => {
+  quickOptions.querySelectorAll('[data-message]').forEach((button) => {
     button.addEventListener('click', () => {
-      const action = button.dataset.action || 'message';
-      request({ action, message: button.dataset.message }, button.dataset.message);
+      request({ action: 'message', message: button.dataset.message }, button.dataset.message);
+    });
+  });
+  followBox.querySelectorAll('[data-follow]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const kind = button.dataset.follow;
+      hideFollow();
+      if (kind === 'ok') {
+        addBubble('Que bom! Se surgir outra dúvida, é só voltar aqui.', 'bot');
+        quickOptions.hidden = false;
+        return;
+      }
+      request({
+        action: 'human',
+        message: 'Quero ser atendido por um ser humano'
+      }, 'Quero ser atendido por um ser humano');
     });
   });
 
