@@ -18,7 +18,7 @@ const MATERIAIS = {
     temVideo: true,
     videoId: '',
     videoEmbed: {
-      html: '<div class="svp" data-src="assets/video/dia-1.mp4" data-poster="assets/video/dia-1.jpg"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button"><span class="svp-hint">Seu vídeo já começou</span><span class="svp-cta"><span class="svp-tri"></span>Clique para ouvir</span></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
+      html: '<div class="svp" data-src="assets/video/dia-1.mp4" data-poster="assets/video/dia-1.jpg"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
       scriptSrc: ''
     },
     materialPdf: 'assets/pdfs/pai-nosso-completo-premium.pdf',

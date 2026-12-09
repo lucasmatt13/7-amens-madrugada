@@ -141,12 +141,19 @@
 
     function restartFromStart() {
       const go = () => {
+        try { v.pause(); } catch (_) {}
         try { v.currentTime = 0; } catch (_) {}
         if (bar) bar.style.width = '0%';
-        tryPlay();
+        playWanted = true;
+        waitingForBuffer = false;
+        const p = v.play();
+        if (p && p.catch) p.catch(() => tryPlay());
       };
       if (v.readyState >= 1) go();
-      else v.addEventListener('loadedmetadata', go, { once: true });
+      else {
+        v.addEventListener('loadedmetadata', go, { once: true });
+        tryPlay();
+      }
     }
 
     c.addEventListener('click', () => {
@@ -158,7 +165,6 @@
       v.controls = false;
       v.removeAttribute('controls');
       playWanted = true;
-      waitingForBuffer = true;
       box.classList.add('on');
       esp(1);
       // Sempre recomeça do início ao tocar "ouvir"

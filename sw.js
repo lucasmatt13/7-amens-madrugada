@@ -1,5 +1,5 @@
 /* Service Worker — 7 Améns da Madrugada */
-const VERSION = 'amens-v5';
+const VERSION = 'amens-v6';
 const SHELL = [
   './',
   './index.html',
@@ -40,7 +40,16 @@ const SHELL = [
   './assets/images/icon-180.png',
   './assets/images/home/7-oracoes.jpg',
   './assets/images/home/arcanjos.jpg',
-  './assets/images/home/cantico.jpg'
+  './assets/images/home/cantico.jpg',
+  './assets/images/tutorial/iphone-1-safari.jpg',
+  './assets/images/tutorial/iphone-2-compartilhar.jpg',
+  './assets/images/tutorial/iphone-3-adicionar.jpg',
+  './assets/images/tutorial/iphone-4-icone.jpg',
+  './assets/images/tutorial/android-1-chrome.jpg',
+  './assets/images/tutorial/android-2-instalar.jpg',
+  './assets/images/tutorial/android-3-confirmar.jpg',
+  './assets/images/tutorial/android-4-icone.jpg',
+  './assets/images/tutorial/notif-permitir.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -72,7 +81,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell: cache-first com atualização em segundo plano
+  // HTML/JS/CSS: network-first para sempre exibir a versão nova
+  if (/\.(html?|js|css)(\?|$)/i.test(url.pathname) || url.pathname.endsWith('/')) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(VERSION).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Demais assets: cache-first com atualização em segundo plano
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req).then((res) => {
@@ -106,6 +129,10 @@ self.addEventListener('notificationclick', (event) => {
 
 self.addEventListener('message', (event) => {
   const data = event.data || {};
+  if (data.type === 'skip-waiting') {
+    self.skipWaiting();
+    return;
+  }
   if (data.type === 'notify' && data.titulo) {
     event.waitUntil(
       self.registration.showNotification(data.titulo, {

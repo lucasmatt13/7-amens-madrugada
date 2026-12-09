@@ -11,7 +11,25 @@
   function registrarSW() {
     if (!('serviceWorker' in navigator)) return;
     const swUrl = new URL('sw.js', location.href).pathname;
-    navigator.serviceWorker.register(swUrl).catch(() => {});
+    navigator.serviceWorker.register(swUrl).then((reg) => {
+      try { reg.update(); } catch (_) {}
+      if (reg.waiting) reg.waiting.postMessage({ type: 'skip-waiting' });
+      reg.addEventListener('updatefound', () => {
+        const sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener('statechange', () => {
+          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+            try { sw.postMessage({ type: 'skip-waiting' }); } catch (_) {}
+          }
+        });
+      });
+    }).catch(() => {});
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
   }
 
   function bannerHtml() {

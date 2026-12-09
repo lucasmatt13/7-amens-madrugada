@@ -17,17 +17,26 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
 <link rel="apple-touch-icon" href="assets/images/icon-180.png">
 <style>
-.tutorial-step{padding:18px;border-radius:18px;background:var(--surface-alt);display:flex;flex-direction:column;gap:10px}
-.tutorial-step h3{margin:0;font-size:17px}
-.tutorial-step ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
-.tutorial-step li{font-size:14px;line-height:1.55;color:var(--ink);font-weight:500}
-.tutorial-badge{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:oklch(0.72 0.14 85 / 0.2);color:var(--accent-strong);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;width:fit-content}
-.tutorial-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tutorial-tab{height:44px;border:1px solid var(--hairline);border-radius:12px;background:transparent;font:700 14px Manrope,sans-serif;color:var(--ink-muted);cursor:pointer}
+.tutorial-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.tutorial-tab{min-height:54px;border:2px solid var(--hairline);border-radius:16px;background:#fff;font:800 17px Manrope,sans-serif;color:var(--ink-muted);cursor:pointer}
 .tutorial-tab.is-active{background:var(--painel);color:var(--card-ink);border-color:var(--painel-borda)}
 .tutorial-panel[hidden]{display:none!important}
-.tutorial-cta{height:50px;border:0;border-radius:14px;background:var(--accent-strong);color:var(--on-accent);font:800 15px Manrope,sans-serif;cursor:pointer}
-.tutorial-status{margin:0;font-size:13px;color:var(--ink-muted);min-height:18px}
+.tutorial-lead{margin:0 0 6px;font-size:16px;line-height:1.5;color:var(--ink);font-weight:600}
+.tutorial-card{display:flex;flex-direction:column;gap:14px;padding:0 0 18px;border-bottom:1px solid var(--hairline)}
+.tutorial-card:last-child{border-bottom:0;padding-bottom:0}
+.tutorial-card-head{display:flex;align-items:flex-start;gap:12px}
+.tutorial-num{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--accent-strong);color:var(--on-accent);display:grid;place-items:center;font:800 18px Manrope,sans-serif}
+.tutorial-card h3{margin:4px 0 0;font-size:20px;line-height:1.25;color:var(--ink);font-family:Literata,Georgia,serif;font-weight:700}
+.tutorial-card p{margin:0;font-size:16px;line-height:1.55;color:var(--ink);font-weight:500}
+.tutorial-card strong{color:var(--ink);font-weight:800}
+.tutorial-fig{margin:0;border-radius:18px;overflow:hidden;background:#ebe3d8;border:1px solid var(--hairline)}
+.tutorial-fig img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.tutorial-block{display:flex;flex-direction:column;gap:18px;padding:18px;border-radius:22px;background:var(--surface-alt)}
+.tutorial-block-title{margin:0;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-strong)}
+.tutorial-cta{min-height:56px;border:0;border-radius:16px;background:var(--accent-strong);color:var(--on-accent);font:800 17px Manrope,sans-serif;cursor:pointer;padding:0 18px}
+.tutorial-cta.secondary{background:transparent;color:var(--ink);border:2px solid var(--hairline)}
+.tutorial-status{margin:0;font-size:15px;line-height:1.45;color:var(--ink-muted);min-height:22px;font-weight:600}
+.tutorial-tip{margin:0;padding:14px 16px;border-radius:14px;background:oklch(0.72 0.14 85 / 0.18);color:var(--ink);font-size:15px;line-height:1.5;font-weight:600}
 </style>
 </head>
 <body>
@@ -43,63 +52,164 @@
   <main class="content">
     <div class="heading-block">
       <h1 class="title title-md">Instalar o app</h1>
-      <p class="subtext">Em 1 minuto o 7 Améns fica na tela inicial, como um aplicativo.</p>
+      <p class="subtext">Siga as figuras. Em poucos toques o 7 Améns fica na tela inicial.</p>
     </div>
 
-    <div class="tutorial-tabs" role="tablist">
+    <div class="tutorial-tabs" role="tablist" aria-label="Escolha o celular">
       <button class="tutorial-tab is-active" type="button" data-tab="iphone">iPhone</button>
       <button class="tutorial-tab" type="button" data-tab="android">Android</button>
     </div>
 
     <section class="tutorial-panel" id="panel-iphone">
-      <div class="tutorial-step">
-        <span class="tutorial-badge">Safari · iPhone / iPad</span>
-        <h3>Como instalar no iPhone</h3>
-        <ol>
-          <li>Abra este site no <strong>Safari</strong> (não use Chrome ou Instagram).</li>
-          <li>Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).</li>
-          <li>Role e toque em <strong>Adicionar à Tela de Início</strong>.</li>
-          <li>Confirme em <strong>Adicionar</strong>.</li>
-          <li>Abra o ícone <strong>7 Améns</strong> na tela inicial.</li>
-        </ol>
+      <div class="tutorial-block">
+        <p class="tutorial-block-title">Safari · iPhone / iPad</p>
+        <p class="tutorial-lead">Use o Safari. Não abra pelo Instagram, WhatsApp ou Chrome.</p>
+
+        <article class="tutorial-card">
+          <div class="tutorial-card-head">
+            <span class="tutorial-num" aria-hidden="true">1</span>
+            <div>
+              <h3>Abra no Safari</h3>
+              <p>Entre neste site pelo aplicativo <strong>Safari</strong>.</p>
+            </div>
+          </div>
+          <figure class="tutorial-fig">
+            <img src="assets/images/tutorial/iphone-1-safari.jpg" alt="Tela do iPhone no Safari com o botão Compartilhar marcado" width="800" height="600" loading="eager">
+          </figure>
+        </article>
+
+        <article class="tutorial-card">
+          <div class="tutorial-card-head">
+            <span class="tutorial-num" aria-hidden="true">2</span>
+            <div>
+              <h3>Toque em Compartilhar</h3>
+              <p>É o quadrado com a setinha para cima. Depois escolha <strong>Adicionar à Tela de Início</strong>.</p>
+            </div>
+          </div>
+          <figure class="tutorial-fig">
+            <img src="assets/images/tutorial/iphone-2-compartilhar.jpg" alt="Menu Compartilhar do iPhone com Adicionar à Tela de Início marcado" width="800" height="600" loading="lazy">
+          </figure>
+        </article>
+
+        <article class="tutorial-card">
+          <div class="tutorial-card-head">
+            <span class="tutorial-num" aria-hidden="true">3</span>
+            <div>
+              <h3>Confirme em Adicionar</h3>
+              <p>Toque no botão <strong>Adicionar</strong> no canto superior.</p>
+            </div>
+          </div>
+          <figure class="tutorial-fig">
+            <img src="assets/images/tutorial/iphone-3-adicionar.jpg" alt="Tela de confirmação Adicionar à Tela de Início" width="800" height="600" loading="lazy">
+          </figure>
+        </article>
+
+        <article class="tutorial-card">
+          <div class="tutorial-card-head">
+            <span class="tutorial-num" aria-hidden="true">4</span>
+            <div>
+              <h3>Abra o ícone 7 Améns</h3>
+              <p>Na tela inicial do celular, toque no ícone do app.</p>
+            </div>
+          </div>
+          <figure class="tutorial-fig">
+            <img src="assets/images/tutorial/iphone-4-icone.jpg" alt="Tela inicial do iPhone com o ícone 7 Améns marcado" width="800" height="600" loading="lazy">
+          </figure>
+        </article>
+
+        <p class="tutorial-tip">Dica: se não achar o botão Compartilhar, role a página um pouco para baixo — ele fica na barra inferior do Safari.</p>
       </div>
     </section>
 
     <section class="tutorial-panel" id="panel-android" hidden>
-      <div class="tutorial-step">
-        <span class="tutorial-badge">Chrome · Android</span>
-        <h3>Como instalar no Android</h3>
-        <ol>
-          <li>Abra este site no <strong>Chrome</strong>.</li>
-          <li>Toque nos <strong>3 pontinhos</strong> no canto superior.</li>
-          <li>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
-          <li>Confirme a instalação.</li>
-          <li>Abra o ícone <strong>7 Améns</strong> como um app.</li>
-        </ol>
+      <div class="tutorial-block">
+        <p class="tutorial-block-title">Chrome · Android</p>
+        <p class="tutorial-lead">Abra este site no <strong>Google Chrome</strong>.</p>
+
+        <article class="tutorial-card">
+          <div class="tutorial-card-head">
+            <span class="tutorial-num" aria-hidden="true">1</span>
+            <div>
+              <h3>Abra no Chrome</h3>
+              <p>No canto superior direito, toque nos <strong>3 pontinhos</strong>.</p>
+            </div>
+          </div>
+          <figure class="tutorial-fig">
+            <img src="assets/images/tutorial/android-1-chrome.jpg" alt="Chrome no Android com o menu de 3 pontinhos marcado" width="800" height="600" loading="eager">
+          </figure>
+        </article>
+
+        <article class="tutorial-card">
+          <div class="tutorial-card-head">
+            <span class="tutorial-num" aria-hidden="true">2</span>
+            <div>
+              <h3>Toque em Instalar app</h3>
+              <p>Pode aparecer como <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</p>
+            </div>
+          </div>
+          <figure class="tutorial-fig">
+            <img src="assets/images/tutorial/android-2-instalar.jpg" alt="Menu do Chrome com a opção Instalar app marcada" width="800" height="600" loading="lazy">
+          </figure>
+        </article>
+
+        <article class="tutorial-card">
+          <div class="tutorial-card-head">
+            <span class="tutorial-num" aria-hidden="true">3</span>
+            <div>
+              <h3>Confirme a instalação</h3>
+              <p>Toque em <strong>Instalar</strong> na janela que abrir.</p>
+            </div>
+          </div>
+          <figure class="tutorial-fig">
+            <img src="assets/images/tutorial/android-3-confirmar.jpg" alt="Janela de confirmação para instalar o app 7 Améns" width="800" height="600" loading="lazy">
+          </figure>
+        </article>
+
+        <article class="tutorial-card">
+          <div class="tutorial-card-head">
+            <span class="tutorial-num" aria-hidden="true">4</span>
+            <div>
+              <h3>Abra o ícone 7 Améns</h3>
+              <p>O app aparece na tela inicial, como qualquer outro.</p>
+            </div>
+          </div>
+          <figure class="tutorial-fig">
+            <img src="assets/images/tutorial/android-4-icone.jpg" alt="Tela inicial do Android com o ícone 7 Améns marcado" width="800" height="600" loading="lazy">
+          </figure>
+        </article>
+
         <button class="tutorial-cta" type="button" id="btn-instalar-android">Tentar instalar agora</button>
       </div>
     </section>
 
-    <div class="tutorial-step">
-      <span class="tutorial-badge">Notificações</span>
-      <h3>Ativar avisos no celular</h3>
-      <ol>
-        <li>Instale o app (passos acima) para melhor funcionamento.</li>
-        <li>Toque em <strong>Permitir notificações</strong> abaixo.</li>
-        <li>No iPhone: Ajustes → Notificações → <strong>7 Améns</strong> → permitir avisos.</li>
-        <li>No Android: aceite o pedido do Chrome/app quando aparecer.</li>
-        <li>Depois, em <strong>Mais</strong>, escolha o horário do lembrete ou do Salmo do dia.</li>
-      </ol>
+    <div class="tutorial-block">
+      <p class="tutorial-block-title">Avisos no celular</p>
+      <p class="tutorial-lead">Depois de instalar, ative as notificações para receber o lembrete da oração.</p>
+
+      <article class="tutorial-card">
+        <div class="tutorial-card-head">
+          <span class="tutorial-num" aria-hidden="true">1</span>
+          <div>
+            <h3>Permita os avisos</h3>
+            <p>Toque no botão abaixo e escolha <strong>Permitir</strong>.</p>
+          </div>
+        </div>
+        <figure class="tutorial-fig">
+          <img src="assets/images/tutorial/notif-permitir.jpg" alt="Janela pedindo permissão para enviar notificações" width="800" height="600" loading="lazy">
+        </figure>
+      </article>
+
       <button class="tutorial-cta" type="button" id="btn-notif">Permitir notificações</button>
       <p class="tutorial-status" id="notif-status" role="status"></p>
-      <button class="material-btn" type="button" id="btn-teste" style="align-self:stretch;justify-content:center;">Enviar notificação de teste</button>
+      <button class="tutorial-cta secondary" type="button" id="btn-teste">Enviar aviso de teste</button>
+      <p class="tutorial-tip">No iPhone: se não pedir permissão, vá em <strong>Ajustes → Notificações → 7 Améns</strong> e ligue os avisos.</p>
     </div>
 
     <a class="mais-item" href="mais.html">
       <span class="mais-item-icon" aria-hidden="true">✓</span>
       <div>
-        <h3>Pronto? Ir para Mais</h3>
-        <p>Configurar lembrete e Salmo do dia</p>
+        <h3>Pronto? Continuar</h3>
+        <p>Voltar e configurar o lembrete</p>
       </div>
       <span class="mais-item-chevron">›</span>
     </a>
@@ -131,21 +241,21 @@
   const status = document.getElementById('notif-status');
   document.getElementById('btn-notif').addEventListener('click', async () => {
     const p = await NOTIF.pedirPermissao();
-    if (p === 'granted') status.textContent = 'Notificações ativadas neste aparelho.';
-    else if (p === 'denied') status.textContent = 'Bloqueado. Libere em Ajustes/Configurações do navegador.';
-    else if (p === 'unsupported') status.textContent = 'Este navegador não suporta notificações.';
-    else status.textContent = 'Permissão: ' + p;
+    if (p === 'granted') status.textContent = 'Pronto! Notificações ativadas neste celular.';
+    else if (p === 'denied') status.textContent = 'Está bloqueado. Libere em Ajustes / Configurações.';
+    else if (p === 'unsupported') status.textContent = 'Este navegador não envia notificações.';
+    else status.textContent = 'Situação: ' + p;
   });
 
   document.getElementById('btn-teste').addEventListener('click', async () => {
-    const r = await NOTIF.notificarTeste('Se você viu este aviso, as notificações estão ok.');
-    status.textContent = r.ok ? 'Teste enviado. Veja a barra de notificações.' : 'Ative as notificações antes de testar.';
+    const r = await NOTIF.notificarTeste('Se você viu este aviso, está tudo certo.');
+    status.textContent = r.ok ? 'Teste enviado. Olhe a barra de notificações.' : 'Ative as notificações antes de testar.';
   });
 
   document.getElementById('btn-instalar-android')?.addEventListener('click', () => {
     sessionStorage.removeItem('amens-install-hide');
     if (window.PWA) PWA.mostrarBanner();
-    else alert('No Chrome: menu ⋮ → Instalar app / Adicionar à tela inicial.');
+    else alert('No Chrome: toque em ⋮ → Instalar app.');
   });
 </script>
 </body>
