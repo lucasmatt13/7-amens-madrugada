@@ -99,7 +99,7 @@
 <script src="js/trava.js?v=8"></script>
 <script src="js/materiais.js?v=8"></script>
 <script src="js/tocador.js?v=8"></script>
-<script src="js/player.js?v=8"></script>
+<script src="js/player.js?v=9"></script>
 <script>
   const params = new URLSearchParams(window.location.search);
   // Fallback se o host limpar a query (clean URLs / redirecionamento)
@@ -221,9 +221,16 @@
 
       <button class="cta-btn" type="button" id="btn-marcar-dia" style="display:${(!materialKey && diaNum >= 1 && diaNum <= 7) ? 'inline-flex' : 'none'};">Marcar este dia como feito</button>
 
-      <div class="banner">
+      ${(!materialKey && diaNum === 0) ? `
+      <a class="cta-btn" id="btn-ir-oracoes" href="novena.html" style="text-decoration:none;text-align:center;">
+        Ir para as orações
+      </a>
+      <p class="subtext" style="text-align:center;margin:0;">Abra a lista dos 7 dias e continue a jornada.</p>
+      ` : `
+      <a class="banner" id="btn-banner-oracoes" href="novena.html" style="text-decoration:none;display:flex;">
         <span>Faça as orações na ordem e nos horários corretos</span>
-      </div>
+      </a>
+      `}
     `;
 
     if (videoScriptSrc) {
@@ -440,21 +447,68 @@
 <script src="js/progresso.js"></script>
 <script>
   (function () {
-    const btn = document.getElementById('btn-marcar-dia');
-    if (!btn || !window.PROGRESSO) return;
-    const n = parseInt(new URLSearchParams(location.search).get('dia') || new URLSearchParams(location.hash.replace(/^#/, '')).get('dia'), 10);
-    if (!(n >= 1 && n <= 7)) return;
-    const feitos = PROGRESSO.diasFeitos();
-    if (feitos.includes(n)) {
-      btn.textContent = 'Dia marcado ✓';
-      btn.disabled = true;
-      btn.style.opacity = '0.75';
+    function diaAtual() {
+      const q = new URLSearchParams(location.search);
+      if (location.hash.includes('=')) {
+        new URLSearchParams(location.hash.replace(/^#/, '')).forEach((v, k) => {
+          if (!q.has(k)) q.set(k, v);
+        });
+      }
+      return parseInt(q.get('dia'), 10);
     }
-    btn.addEventListener('click', () => {
-      PROGRESSO.marcarDia(n);
-      btn.textContent = 'Dia marcado ✓';
-      btn.disabled = true;
-      btn.style.opacity = '0.75';
+
+    const n = diaAtual();
+    const btn = document.getElementById('btn-marcar-dia');
+    const irOracoes = document.getElementById('btn-ir-oracoes');
+
+    function marcarIntro() {
+      if (!window.PROGRESSO) return;
+      PROGRESSO.marcarDia(0);
+    }
+
+    if (btn && window.PROGRESSO && n >= 1 && n <= 7) {
+      const feitos = PROGRESSO.diasFeitos();
+      if (feitos.includes(n)) {
+        btn.textContent = 'Dia marcado ✓';
+        btn.disabled = true;
+        btn.style.opacity = '0.75';
+      }
+      btn.addEventListener('click', () => {
+        PROGRESSO.marcarDia(n);
+        btn.textContent = 'Dia marcado ✓';
+        btn.disabled = true;
+        btn.style.opacity = '0.75';
+      });
+    }
+
+    if (irOracoes) {
+      irOracoes.addEventListener('click', () => {
+        marcarIntro();
+      });
+    }
+
+    // Ao terminar o vídeo da introdução, marca progresso e vai para a lista
+    document.addEventListener('svp:ended', () => {
+      if (n === 0) {
+        marcarIntro();
+        const cta = document.getElementById('btn-ir-oracoes');
+        if (cta) {
+          cta.textContent = 'Continuar para as orações';
+          cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        setTimeout(() => { location.href = 'novena.html'; }, 1200);
+        return;
+      }
+      if (n >= 1 && n <= 7 && window.PROGRESSO) {
+        PROGRESSO.marcarDia(n);
+        if (btn) {
+          btn.textContent = 'Dia marcado ✓';
+          btn.disabled = true;
+          btn.style.opacity = '0.75';
+        }
+        const next = n < 7 ? ('dia.html?dia=' + (n + 1) + '#dia=' + (n + 1)) : 'novena.html';
+        setTimeout(() => { location.href = next; }, 900);
+      }
     });
   })();
 </script>

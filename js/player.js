@@ -241,7 +241,12 @@
       waitingForBuffer = true;
       esp(1);
     });
-    v.addEventListener('ended', () => { bar.style.width = '100%'; });
+    v.addEventListener('ended', () => {
+      bar.style.width = '100%';
+      try {
+        box.dispatchEvent(new CustomEvent('svp:ended', { bubbles: true }));
+      } catch (_) {}
+    });
 
     if ('IntersectionObserver' in window) {
       const pauseIo = new IntersectionObserver((entries) => {
