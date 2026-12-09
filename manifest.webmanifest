@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f1e8",
-  "theme_color": "#3c2b20",
+  "background_color": "#1a100c",
+  "theme_color": "#1a100c",
   "lang": "pt-BR",
   "categories": ["lifestyle", "education"],
   "icons": [
