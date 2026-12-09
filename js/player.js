@@ -192,6 +192,9 @@
       box.classList.add('on');
       // Sempre recomeça do início ao tocar "ouvir"
       restartFromStart();
+      try {
+        box.dispatchEvent(new CustomEvent('svp:started', { bubbles: true }));
+      } catch (_) {}
     });
 
     if (tap) {
@@ -228,10 +231,10 @@
       }
       esp(0);
       upd();
-      // marca quase no fim (80%) para liberar próximo passo mesmo se o ended falhar no iOS
+      // marca na metade pra liberar progresso mesmo se o ended falhar no iOS
       try {
         const d = v.duration || 0;
-        if (!nearEndSent && unmuted && d > 5 && (v.currentTime / d) >= 0.8) {
+        if (!nearEndSent && unmuted && d > 5 && (v.currentTime / d) >= 0.5) {
           nearEndSent = true;
           box.dispatchEvent(new CustomEvent('svp:nearend', { bubbles: true }));
         }

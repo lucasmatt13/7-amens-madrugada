@@ -99,7 +99,7 @@
 <script src="js/trava.js?v=8"></script>
 <script src="js/materiais.js?v=8"></script>
 <script src="js/tocador.js?v=8"></script>
-<script src="js/player.js?v=10"></script>
+<script src="js/player.js?v=11"></script>
 <script>
   const params = new URLSearchParams(window.location.search);
   // Fallback se o host limpar a query (clean URLs / redirecionamento)
@@ -464,7 +464,7 @@
 .dia-next-bar p{margin:0;font:600 14px Manrope,sans-serif;line-height:1.4}
 .dia-next-bar a,.dia-next-bar button{min-height:48px;border:0;border-radius:12px;background:#e2c47a;color:#2a2118;font:800 15px Manrope,sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
 </style>
-<script src="js/progresso.js"></script>
+<script src="js/progresso.js?v=2"></script>
 <script>
   (function () {
     function diaAtual() {
@@ -483,10 +483,47 @@
     const irDia1 = document.getElementById('btn-ir-dia1');
     const introBox = document.getElementById('intro-next');
     let avancou = false;
+    let marcado = false;
 
     function marcarIntro() {
       if (!window.PROGRESSO) return;
       PROGRESSO.marcarDia(0);
+      marcado = true;
+    }
+
+    function pintarBotaoFeito() {
+      if (!btn) return;
+      btn.textContent = 'Dia marcado ✓';
+      btn.disabled = true;
+      btn.style.opacity = '0.75';
+    }
+
+    function mostrarBarraDia() {
+      if (!(n >= 1 && n <= 7)) return;
+      const next = n < 7 ? ('dia.html?dia=' + (n + 1) + '#dia=' + (n + 1)) : 'novena.html';
+      let bar = document.getElementById('dia-next-bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'dia-next-bar';
+        bar.className = 'dia-next-bar';
+        document.body.appendChild(bar);
+      }
+      bar.innerHTML = `
+        <p>Dia ${n} marcado no progresso.</p>
+        <a href="novena.html">Ver jornada atualizada</a>
+        <a href="${next}" style="background:transparent;border:1px solid #7a6552;color:#f7f1e8;">${n < 7 ? ('Abrir Dia ' + (n + 1)) : 'Voltar à jornada'}</a>
+      `;
+      bar.classList.add('show');
+    }
+
+    function marcarDiaAtual(mostrarBarra) {
+      if (!(n >= 1 && n <= 7) || !window.PROGRESSO) return;
+      if (!marcado) {
+        PROGRESSO.marcarDia(n);
+        marcado = true;
+      }
+      pintarBotaoFeito();
+      if (mostrarBarra) mostrarBarraDia();
     }
 
     function mostrarProximoIntro() {
@@ -514,15 +551,11 @@
     if (btn && window.PROGRESSO && n >= 1 && n <= 7) {
       const feitos = PROGRESSO.diasFeitos();
       if (feitos.includes(n)) {
-        btn.textContent = 'Dia marcado ✓';
-        btn.disabled = true;
-        btn.style.opacity = '0.75';
+        marcado = true;
+        pintarBotaoFeito();
       }
       btn.addEventListener('click', () => {
-        PROGRESSO.marcarDia(n);
-        btn.textContent = 'Dia marcado ✓';
-        btn.disabled = true;
-        btn.style.opacity = '0.75';
+        marcarDiaAtual(true);
       });
     }
 
@@ -536,29 +569,16 @@
         mostrarProximoIntro();
         return;
       }
-      if (n >= 1 && n <= 7 && window.PROGRESSO) {
-        PROGRESSO.marcarDia(n);
-        if (btn) {
-          btn.textContent = 'Dia marcado ✓';
-          btn.disabled = true;
-          btn.style.opacity = '0.75';
-        }
-        const next = n < 7 ? ('dia.html?dia=' + (n + 1) + '#dia=' + (n + 1)) : 'novena.html';
-        let bar = document.getElementById('dia-next-bar');
-        if (!bar) {
-          bar = document.createElement('div');
-          bar.id = 'dia-next-bar';
-          bar.className = 'dia-next-bar';
-          document.body.appendChild(bar);
-        }
-        bar.innerHTML = `
-          <p>Dia ${n} concluído.</p>
-          <a href="${next}">${n < 7 ? ('Abrir Dia ' + (n + 1)) : 'Voltar à jornada'}</a>
-        `;
-        bar.classList.add('show');
-      }
+      marcarDiaAtual(true);
     }
 
+    // Ao tocar em "Ouvir", já marca o dia — não precisa esperar o fim do vídeo
+    function onVideoStarted() {
+      if (n === 0) return;
+      marcarDiaAtual(true);
+    }
+
+    document.addEventListener('svp:started', onVideoStarted);
     document.addEventListener('svp:ended', onVideoDone);
     document.addEventListener('svp:nearend', onVideoDone);
   })();

@@ -100,52 +100,61 @@
 
 <script src="js/dias.js"></script>
 <script src="js/trava.js"></script>
-<script src="js/progresso.js"></script>
+<script src="js/progresso.js?v=2"></script>
 <script>
   const list = document.getElementById('dias-list');
   const destinos = [];
-  const feitos = (window.PROGRESSO && PROGRESSO.diasFeitos()) || [];
-  const feitoSet = new Set(feitos);
-  const dataProg = (window.PROGRESSO && PROGRESSO.ler()) || {};
-  const introFeita = window.PROGRESSO
-    ? PROGRESSO.introFeita()
-    : !!(dataProg.dias && dataProg.dias['0']);
-  let proximo = null;
-  if (window.PROGRESSO) {
-    const r = PROGRESSO.resumo();
-    proximo = r.proximo;
-  }
-  // Se ainda não fez a intro, o próximo passo visual é o dia 0; senão o próximo dia da jornada
-  const destaque = !introFeita ? 0 : (proximo || (feitos.length ? null : 1));
-
-  let html = '';
   for (let i = 0; i <= 7; i++) {
-    const dia = DIAS[i];
-    const href = `dia.html?dia=${i}#dia=${i}`;
-    destinos[i] = href;
-    const needsConfirm = !!dia.confirmaAntes;
-    const feito = i === 0 ? introFeita : feitoSet.has(i);
-    const hoje = destaque === i;
-    const meta = feito ? 'Feito ✓' : (hoje ? 'Agora' : (i === 0 ? 'Intro' : `Dia ${i}`));
-    const classes = ['dia-row'];
-    if (feito) classes.push('is-feito');
-    if (hoje && !feito) classes.push('is-hoje');
-
-    html += `
-      <a href="${href}" ${needsConfirm ? 'data-confirm="true"' : ''} class="${classes.join(' ')}" data-dia="${i}">
-        <span class="dia-row-num">${dia.numero}</span>
-        <span class="dia-row-copy">
-          <h3 class="dia-row-title">${dia.titulo}</h3>
-          <p class="dia-row-sub">${dia.subtitulo}</p>
-        </span>
-        <span class="dia-row-meta">${meta}</span>
-      </a>
-    `;
+    destinos[i] = `dia.html?dia=${i}#dia=${i}`;
   }
-  list.innerHTML = html;
-  const cartoes = [...list.children];
 
+  let cartoes = [];
   let aplicadoCom = null;
+
+  function renderLista() {
+    const feitos = (window.PROGRESSO && PROGRESSO.diasFeitos()) || [];
+    const feitoSet = new Set(feitos);
+    const dataProg = (window.PROGRESSO && PROGRESSO.ler()) || {};
+    const introFeita = window.PROGRESSO
+      ? PROGRESSO.introFeita()
+      : !!(dataProg.dias && dataProg.dias['0']);
+    let proximo = null;
+    if (window.PROGRESSO) {
+      proximo = PROGRESSO.resumo().proximo;
+    }
+    // Se ainda não fez a intro, o próximo passo visual é o dia 0; senão o próximo dia da jornada
+    const destaque = !introFeita ? 0 : (proximo || (feitos.length ? null : 1));
+
+    let html = '';
+    for (let i = 0; i <= 7; i++) {
+      const dia = DIAS[i];
+      const href = destinos[i];
+      const needsConfirm = !!dia.confirmaAntes;
+      const feito = i === 0 ? introFeita : feitoSet.has(i);
+      const hoje = destaque === i;
+      const meta = feito ? 'Feito ✓' : (hoje ? 'Agora' : (i === 0 ? 'Intro' : `Dia ${i}`));
+      const classes = ['dia-row'];
+      if (feito) classes.push('is-feito');
+      if (hoje && !feito) classes.push('is-hoje');
+
+      html += `
+        <a href="${href}" ${needsConfirm ? 'data-confirm="true"' : ''} class="${classes.join(' ')}" data-dia="${i}">
+          <span class="dia-row-num">${dia.numero}</span>
+          <span class="dia-row-copy">
+            <h3 class="dia-row-title">${dia.titulo}</h3>
+            <p class="dia-row-sub">${dia.subtitulo}</p>
+          </span>
+          <span class="dia-row-meta">${meta}</span>
+        </a>
+      `;
+    }
+    list.innerHTML = html;
+    cartoes = [...list.children];
+    aplicadoCom = null;
+  }
+
+  renderLista();
+
   function desenharDias(trava) {
     const liberados = trava ? trava.liberados : 7;
     if (aplicadoCom === liberados) return;
@@ -158,6 +167,15 @@
     }
   }
   window.desenharDias = desenharDias;
+
+  // Ao voltar (bfcache / Voltar), redesenha a lista com o progresso atual
+  window.addEventListener('pageshow', () => {
+    renderLista();
+    if (typeof window.desenharDias === 'function') window.desenharDias({ liberados: 7 });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') renderLista();
+  });
 </script>
 <script src="js/app.js"></script>
 <script src="js/nav.js"></script>

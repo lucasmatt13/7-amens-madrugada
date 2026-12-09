@@ -138,7 +138,7 @@
 </div>
 
 <script src="js/mensagens.js"></script>
-<script src="js/progresso.js"></script>
+<script src="js/progresso.js?v=2"></script>
 <script src="js/notificacoes.js"></script>
 <script>
   function saudacaoHora() {
@@ -215,12 +215,15 @@
     setTimeout(abrirSalmoDoDia, 280);
   }
 
-  (function pintarProgresso() {
+  function pintarProgresso() {
+    if (!window.PROGRESSO) return;
     const r = PROGRESSO.resumo();
     const cta = document.getElementById('progress-cta');
     const label = document.getElementById('progress-cta-label');
     const text = document.getElementById('progress-text');
-    document.getElementById('progress-pct').textContent = r.pct + '%';
+    const pct = document.getElementById('progress-pct');
+    if (!cta || !label || !text || !pct) return;
+    pct.textContent = r.pct + '%';
 
     if (!r.introFeita) {
       text.textContent = 'Comece pela Introdução e prepare sua primeira madrugada.';
@@ -241,7 +244,12 @@
       cta.href = r.proximo ? `dia.html?dia=${r.proximo}#dia=${r.proximo}` : 'novena.html';
       label.textContent = r.proximo ? `Abrir Dia ${r.proximo}` : 'Abrir jornada';
     }
-  })();
+  }
+  pintarProgresso();
+  window.addEventListener('pageshow', pintarProgresso);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') pintarProgresso();
+  });
 </script>
 <script src="js/app.js"></script>
 <script src="js/nav.js"></script>
