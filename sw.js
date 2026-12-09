@@ -1,5 +1,5 @@
 /* Service Worker — 7 Améns da Madrugada */
-const VERSION = 'amens-v7';
+const VERSION = 'amens-v8';
 const SHELL = [
   './',
   './index.html',
@@ -7,6 +7,9 @@ const SHELL = [
   './guia.html',
   './mais.html',
   './tutorial.html',
+  './bonus.html',
+  './diario.html',
+  './familia.html',
   './admin.html',
   './arcanjos.html',
   './cantico.html',
@@ -34,6 +37,8 @@ const SHELL = [
   './js/player.js',
   './js/arcanjos.js',
   './js/cantico.js',
+  './js/entregaveis.js',
+  './js/entregaveis-data.js',
   './assets/images/icon-192.png',
   './assets/images/icon-512.png',
   './assets/images/icon-96.png',

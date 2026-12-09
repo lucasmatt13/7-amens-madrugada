@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Diário dos 7 Améns — 21 dias de oração e intenções.">
+<meta name="theme-color" content="#3c2b20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Diário dos 7 Améns</title>
+<link rel="stylesheet" href="assets/fonts/manrope.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/support.css">
+<link rel="stylesheet" href="css/app-shell.css">
+<link rel="stylesheet" href="assets/fonts/literata.css">
+<link rel="stylesheet" href="css/premium.css">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
+<link rel="apple-touch-icon" href="assets/images/icon-180.png">
+<style>
+.ent-progress{font-size:15px;font-weight:700;color:var(--ink-muted);margin:0}
+.ent-list{display:flex;flex-direction:column;gap:10px}
+.ent-item{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border-radius:18px;border:1px solid var(--hairline);background:#fff;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}
+.ent-item.is-done{background:oklch(0.72 0.14 85 / 0.14)}
+.ent-num{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--painel);color:var(--card-ink);font:800 14px Manrope,sans-serif}
+.ent-item h3{margin:0;font-size:17px;line-height:1.3;font-family:Literata,Georgia,serif}
+.ent-item p{margin:4px 0 0;font-size:14px;color:var(--ink-muted);font-weight:600}
+.ent-panel{display:flex;flex-direction:column;gap:16px}
+.ent-panel[hidden]{display:none!important}
+.ent-label{margin:0;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-strong)}
+.ent-pray{margin:0;padding:18px;border-radius:18px;background:var(--surface-alt);font-size:18px;line-height:1.6;font-family:Literata,Georgia,serif;color:var(--ink)}
+.ent-field{display:flex;flex-direction:column;gap:8px}
+.ent-field label{font-size:15px;font-weight:800;color:var(--ink)}
+.ent-field textarea,.ent-field input{width:100%;min-height:88px;padding:14px;border-radius:14px;border:1px solid var(--hairline);font:500 16px Manrope,sans-serif;color:var(--ink);background:#fff;resize:vertical}
+.ent-field input{min-height:52px}
+.ent-actions{display:flex;flex-direction:column;gap:10px}
+.ent-btn{min-height:54px;border:0;border-radius:16px;background:var(--accent-strong);color:var(--on-accent);font:800 16px Manrope,sans-serif;cursor:pointer}
+.ent-btn.ghost{background:transparent;border:2px solid var(--hairline);color:var(--ink)}
+.ent-status{margin:0;min-height:20px;font-size:14px;font-weight:700;color:var(--ink-muted)}
+.ent-tip{margin:0;padding:14px 16px;border-radius:14px;background:oklch(0.72 0.14 85 / 0.18);font-size:15px;line-height:1.5;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <button class="back-btn" type="button" id="btn-back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      <span>Voltar</span>
+    </button>
+    <div class="avatar"><img src="assets/images/icon-96.png" alt="" width="44" height="44"></div>
+  </div>
+
+  <main class="content">
+    <section id="view-list" class="ent-panel">
+      <div class="heading-block">
+        <h1 class="title title-md">Diário dos 7 Améns</h1>
+        <p class="subtext">21 dias. Um de cada vez. Suas anotações ficam salvas neste celular.</p>
+        <p class="ent-progress" id="progress-label"></p>
+      </div>
+      <div class="ent-list" id="day-list"></div>
+      <a class="material-btn" href="assets/pdfs/diario-dos-7-amens.pdf" target="_blank" rel="noopener" style="justify-content:center;">Baixar PDF para imprimir</a>
+    </section>
+
+    <section id="view-day" class="ent-panel" hidden>
+      <p class="ent-label" id="day-kicker"></p>
+      <h1 class="title title-md" id="day-title"></h1>
+      <div id="day-body"></div>
+      <div class="ent-actions">
+        <button class="ent-btn" type="button" id="btn-save">Salvar anotações</button>
+        <button class="ent-btn ghost" type="button" id="btn-done">Marcar como feito</button>
+        <p class="ent-status" id="save-status" role="status"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="js/entregaveis-data.js"></script>
+<script src="js/entregaveis.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/support.js" defer></script>
+<script>
+(() => {
+  const book = ENTREGAVEIS.diario;
+  const listView = document.getElementById('view-list');
+  const dayView = document.getElementById('view-day');
+  const listEl = document.getElementById('day-list');
+  const progress = document.getElementById('progress-label');
+  let current = null;
+
+  const dayIds = book.items.filter((i) => i.tipo === 'dia' || i.tipo === 'revisao').map((i) => i.id);
+
+  function refreshProgress() {
+    const n = ENTREGA.doneCount('diario', dayIds);
+    progress.textContent = n ? (n + ' de ' + dayIds.length + ' preenchidos') : 'Comece pelo Dia 01';
+  }
+
+  function showList() {
+    current = null;
+    dayView.hidden = true;
+    listView.hidden = false;
+    history.replaceState(null, '', 'diario.html');
+    refreshProgress();
+    renderList();
+  }
+
+  function renderList() {
+    listEl.innerHTML = book.items.map((item) => {
+      const notes = ENTREGA.getNotes('diario', item.id);
+      const done = !!(notes.feito || notes.intencao || notes.gratidao || notes.reflexao);
+      let label = item.titulo;
+      let meta = '';
+      if (item.tipo === 'intro') { label = 'Como usar'; meta = 'Leia antes de começar'; }
+      if (item.tipo === 'dia') { label = 'Dia ' + String(item.dia).padStart(2, '0') + ' · ' + item.titulo; meta = 'Semana ' + item.semana; }
+      if (item.tipo === 'revisao') { label = 'Revisão · Semana ' + item.semana; meta = item.titulo; }
+      const num = item.tipo === 'dia' ? String(item.dia).padStart(2, '0') : (item.tipo === 'revisao' ? 'R' + item.semana : 'i');
+      return `<button class="ent-item${done ? ' is-done' : ''}" type="button" data-id="${item.id}">
+        <span class="ent-num">${num}</span>
+        <div><h3>${label}</h3><p>${meta}${done ? ' · salvo' : ''}</p></div>
+      </button>`;
+    }).join('');
+  }
+
+  function openItem(id) {
+    const item = book.items.find((i) => i.id === id);
+    if (!item) return;
+    current = item;
+    listView.hidden = true;
+    dayView.hidden = false;
+    history.replaceState(null, '', 'diario.html?dia=' + encodeURIComponent(id));
+    const notes = ENTREGA.getNotes('diario', id);
+    document.getElementById('day-kicker').textContent =
+      item.tipo === 'dia' ? ('Semana ' + item.semana + ' · Dia ' + String(item.dia).padStart(2, '0')) :
+      item.tipo === 'revisao' ? ('Revisão da semana ' + item.semana) : 'Comece aqui';
+    document.getElementById('day-title').textContent = item.titulo;
+    const body = document.getElementById('day-body');
+    document.getElementById('save-status').textContent = '';
+
+    if (item.tipo === 'intro') {
+      body.innerHTML = `
+        <p class="ent-pray">${item.texto}</p>
+        <p class="ent-tip">${item.dica}</p>
+        <div class="ent-field"><label>Os 7 Améns (use em qualquer dia)</label>
+          <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.45;font-weight:600;">
+            ${(item.amens || []).map((a) => '<li>' + a + '</li>').join('')}
+          </ol>
+        </div>`;
+      document.getElementById('btn-done').hidden = true;
+      document.getElementById('btn-save').hidden = true;
+      return;
+    }
+
+    document.getElementById('btn-done').hidden = false;
+    document.getElementById('btn-save').hidden = false;
+    document.getElementById('btn-done').textContent = notes.feito ? 'Feito ✓' : 'Marcar como feito';
+
+    if (item.tipo === 'revisao') {
+      body.innerHTML = `
+        <p class="ent-pray">${item.intro || ''}</p>
+        <div class="ent-field"><label>${item.perguntas?.[0] || 'Minha reflexão'}</label>
+          <textarea id="f-reflexao" placeholder="Escreva aqui...">${notes.reflexao || ''}</textarea></div>
+        <div class="ent-field"><label>${item.perguntas?.[1] || 'O que levo daqui'}</label>
+          <textarea id="f-levo" placeholder="Escreva aqui...">${notes.levo || ''}</textarea></div>`;
+      return;
+    }
+
+    body.innerHTML = `
+      <p class="ent-label">Oração</p>
+      <p class="ent-pray">${item.oracao}</p>
+      <p class="ent-tip"><strong>Para refletir:</strong> ${item.refletir}</p>
+      <p class="ent-tip"><strong>Um gesto possível:</strong> ${item.gesto}</p>
+      <div class="ent-field"><label>Minha intenção de hoje</label>
+        <textarea id="f-intencao" placeholder="Escreva sua intenção...">${notes.intencao || ''}</textarea></div>
+      <div class="ent-field"><label>Minha gratidão de hoje</label>
+        <textarea id="f-gratidao" placeholder="Pelo que você agradece...">${notes.gratidao || ''}</textarea></div>
+      <div class="ent-field"><label>Data (opcional)</label>
+        <input id="f-data" type="text" inputmode="numeric" placeholder="__/__/____" value="${notes.data || ''}"></div>`;
+  }
+
+  function saveCurrent() {
+    if (!current || current.tipo === 'intro') return;
+    const payload = {};
+    if (current.tipo === 'revisao') {
+      payload.reflexao = document.getElementById('f-reflexao')?.value || '';
+      payload.levo = document.getElementById('f-levo')?.value || '';
+    } else {
+      payload.intencao = document.getElementById('f-intencao')?.value || '';
+      payload.gratidao = document.getElementById('f-gratidao')?.value || '';
+      payload.data = document.getElementById('f-data')?.value || '';
+    }
+    ENTREGA.setNotes('diario', current.id, payload);
+    document.getElementById('save-status').textContent = 'Salvo neste celular.';
+  }
+
+  listEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-id]');
+    if (btn) openItem(btn.getAttribute('data-id'));
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    if (!dayView.hidden) showList();
+    else location.href = 'bonus.html';
+  });
+
+  document.getElementById('btn-save').addEventListener('click', saveCurrent);
+  document.getElementById('btn-done').addEventListener('click', () => {
+    if (!current) return;
+    saveCurrent();
+    const notes = ENTREGA.getNotes('diario', current.id);
+    ENTREGA.markDone('diario', current.id, !notes.feito);
+    const now = ENTREGA.getNotes('diario', current.id);
+    document.getElementById('btn-done').textContent = now.feito ? 'Feito ✓' : 'Marcar como feito';
+    document.getElementById('save-status').textContent = now.feito ? 'Dia marcado como feito.' : 'Marcação removida.';
+  });
+
+  const start = new URLSearchParams(location.search).get('dia');
+  renderList();
+  refreshProgress();
+  if (start) openItem(start);
+})();
+</script>
+</body>
+</html>

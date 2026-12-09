@@ -17,3 +17,6 @@ _check.js
 _patch*.js
 _gen*.js
 *.tmp
+tmp-*.txt
+package.json
+package-lock.json

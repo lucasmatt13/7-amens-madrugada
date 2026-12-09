@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Diário dos 7 Améns e Família em Oração — leitura no celular.">
+<meta name="theme-color" content="#3c2b20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Bônus — 7 Améns</title>
+<link rel="stylesheet" href="assets/fonts/manrope.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/support.css">
+<link rel="stylesheet" href="css/app-shell.css">
+<link rel="stylesheet" href="assets/fonts/literata.css">
+<link rel="stylesheet" href="css/premium.css">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
+<link rel="apple-touch-icon" href="assets/images/icon-180.png">
+<style>
+.bonus-card{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:22px;background:var(--surface-alt);text-decoration:none;color:inherit;border:1px solid var(--hairline)}
+.bonus-card h2{margin:0;font-family:Literata,Georgia,serif;font-size:22px;line-height:1.25;color:var(--ink)}
+.bonus-card p{margin:0;font-size:16px;line-height:1.5;color:var(--ink);font-weight:500}
+.bonus-card .bonus-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:14px;background:var(--accent-strong);color:var(--on-accent);font:800 15px Manrope,sans-serif;width:fit-content}
+.bonus-kicker{margin:0;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-strong)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <button class="back-btn" type="button" onclick="location.href='mais.html'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      <span>Voltar</span>
+    </button>
+    <div class="avatar"><img src="assets/images/icon-96.png" alt="" width="44" height="44"></div>
+  </div>
+
+  <main class="content">
+    <div class="heading-block">
+      <h1 class="title title-md">Seus bônus</h1>
+      <p class="subtext">Leia no celular, com letra grande. Pode anotar e voltar depois. O PDF continua disponível se quiser imprimir.</p>
+    </div>
+
+    <a class="bonus-card" href="diario.html">
+      <p class="bonus-kicker">21 dias</p>
+      <h2>Diário dos 7 Améns</h2>
+      <p>Uma oração por dia, com espaço para intenção, gesto e gratidão.</p>
+      <span class="bonus-cta">Abrir o diário</span>
+    </a>
+
+    <a class="bonus-card" href="familia.html">
+      <p class="bonus-kicker">Para o lar</p>
+      <h2>Família em Oração</h2>
+      <p>Orações curtas para rezar em casa ou por quem você ama.</p>
+      <span class="bonus-cta">Abrir as orações</span>
+    </a>
+  </main>
+</div>
+<script src="js/nav.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/support.js" defer></script>
+</body>
+</html>

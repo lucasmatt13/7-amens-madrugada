@@ -140,33 +140,56 @@
     }
 
     function restartFromStart() {
-      const go = () => {
-        try { v.pause(); } catch (_) {}
-        try { v.currentTime = 0; } catch (_) {}
-        if (bar) bar.style.width = '0%';
-        playWanted = true;
+      playWanted = true;
+      waitingForBuffer = true;
+      if (bar) bar.style.width = '0%';
+      esp(1);
+
+      const playNow = () => {
         waitingForBuffer = false;
         const p = v.play();
         if (p && p.catch) p.catch(() => tryPlay());
+        else tryPlay();
       };
-      if (v.readyState >= 1) go();
-      else {
-        v.addEventListener('loadedmetadata', go, { once: true });
-        tryPlay();
+
+      const seekZero = () => {
+        try { v.pause(); } catch (_) {}
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          playNow();
+        };
+        try {
+          if (typeof v.fastSeek === 'function') v.fastSeek(0);
+          else v.currentTime = 0;
+        } catch (_) {}
+        v.addEventListener('seeked', finish, { once: true });
+        // iOS às vezes não dispara seeked se já estava perto de 0
+        setTimeout(() => {
+          try { if (v.currentTime > 0.2) v.currentTime = 0; } catch (_) {}
+          finish();
+        }, 180);
+      };
+
+      if (!started || !v.src) {
+        startStream();
+        v.addEventListener('loadedmetadata', seekZero, { once: true });
+        return;
       }
+      if (v.readyState >= 1) seekZero();
+      else v.addEventListener('loadedmetadata', seekZero, { once: true });
     }
 
-    c.addEventListener('click', () => {
-      startStream();
+    c.addEventListener('click', (ev) => {
+      ev.preventDefault();
       unmuted = true;
       try { v.volume = 1; } catch (_) {}
       v.muted = false;
       v.removeAttribute('muted');
       v.controls = false;
       v.removeAttribute('controls');
-      playWanted = true;
       box.classList.add('on');
-      esp(1);
       // Sempre recomeça do início ao tocar "ouvir"
       restartFromStart();
     });

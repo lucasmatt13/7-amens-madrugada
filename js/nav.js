@@ -29,7 +29,7 @@
       id: 'mais',
       href: 'mais.html',
       label: 'Mais',
-      match: ['mais.html'],
+      match: ['mais.html', 'bonus.html', 'diario.html', 'familia.html', 'tutorial.html'],
       icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
     }
   ];
