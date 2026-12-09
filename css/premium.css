@@ -37,6 +37,32 @@
   align-items: flex-start;
   gap: 14px;
 }
+.home-bell {
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  background: #fff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  position: relative;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -16px rgba(40, 24, 14, 0.45);
+}
+.home-bell:active { transform: scale(0.96); }
+.home-bell-dot {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c45a3a;
+  box-shadow: 0 0 0 2px #fff;
+}
 .home-brand-mark {
   width: 48px;
   height: 48px;

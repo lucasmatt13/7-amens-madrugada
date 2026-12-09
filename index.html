@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/support.css">
 <link rel="stylesheet" href="css/app-shell.css">
-<link rel="stylesheet" href="css/premium.css?v=9">
+<link rel="stylesheet" href="css/premium.css?v=11">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
 <link rel="apple-touch-icon" href="assets/images/icon-180.png">
 </head>
@@ -32,6 +32,10 @@
           <h1 class="home-brand-title">7 Améns da Madrugada</h1>
           <p class="home-lead">Uma oração por dia. No seu ritmo.</p>
         </div>
+        <button type="button" class="home-bell" id="btn-bell" aria-label="Notificações e lembrete">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+          <span class="home-bell-dot" id="bell-dot" hidden></span>
+        </button>
       </div>
     </section>
 
@@ -95,6 +99,23 @@
   </main>
 </div>
 
+<div class="modal-scrim" id="bell-modal" role="dialog" aria-modal="true" aria-labelledby="bell-title">
+  <div class="modal-card modal-mensagem">
+    <div class="modal-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+    </div>
+    <div class="modal-heading">
+      <h3 id="bell-title">Avisos e lembrete</h3>
+    </div>
+    <p id="bell-texto" class="msg-texto" style="font-size:16px;line-height:1.5;"></p>
+    <div class="modal-actions" style="display:flex;flex-direction:column;gap:10px;">
+      <button class="modal-btn primary" type="button" id="bell-ativar">Ativar notificações</button>
+      <button class="modal-btn" type="button" id="bell-lembrete">Escolher horário do lembrete</button>
+      <button class="modal-btn" type="button" id="bell-fechar">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-scrim" id="msg-modal" role="dialog" aria-modal="true" aria-labelledby="msg-ref">
   <div class="modal-card modal-mensagem">
     <div class="modal-icon" aria-hidden="true">
@@ -135,6 +156,47 @@
   });
 
   document.getElementById('saudacao').textContent = saudacaoHora();
+
+  (function setupBell() {
+    const bell = document.getElementById('btn-bell');
+    const modal = document.getElementById('bell-modal');
+    const texto = document.getElementById('bell-texto');
+    const dot = document.getElementById('bell-dot');
+    const cfg = (window.NOTIF && NOTIF.lerCfg()) || {};
+    const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    const ativo = !!(cfg.ativo && cfg.hora && perm === 'granted');
+
+    if (!ativo) dot.hidden = false;
+    texto.textContent = ativo
+      ? ('Lembrete ativo às ' + cfg.hora + '. Toque abaixo para mudar o horário.')
+      : 'Ative o aviso para não esquecer a oração da madrugada.';
+
+    function abrirBell() { modal.classList.add('open'); }
+    function fecharBell() { modal.classList.remove('open'); }
+
+    bell.addEventListener('click', abrirBell);
+    document.getElementById('bell-fechar').addEventListener('click', fecharBell);
+    modal.addEventListener('click', (e) => { if (e.target.id === 'bell-modal') fecharBell(); });
+
+    document.getElementById('bell-ativar').addEventListener('click', async () => {
+      if (!window.NOTIF) return;
+      const p = await NOTIF.pedirPermissao();
+      if (p === 'granted') {
+        const hora = cfg.hora || '04:30';
+        NOTIF.salvarCfg({ ativo: true, hora, tipo: 'lembrete', em: Date.now() });
+        texto.textContent = 'Pronto! Avisos liberados. Lembrete às ' + hora + '.';
+        dot.hidden = true;
+      } else if (p === 'denied') {
+        texto.textContent = 'Está bloqueado. Libere em Ajustes / Configurações do celular.';
+      } else {
+        texto.textContent = 'Este navegador não envia notificações. Instale o app pelo tutorial.';
+      }
+    });
+
+    document.getElementById('bell-lembrete').addEventListener('click', () => {
+      location.href = 'mais.html#lembrete';
+    });
+  })();
 
   (function pintarSalmo() {
     const s = DIARIO.getSalmoDoDia();
