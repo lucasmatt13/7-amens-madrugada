@@ -20,6 +20,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 .admin-top p{margin:4px 0 0;font-size:13px;color:#cbbba8}
 .admin-logout{height:40px;padding:0 14px;border-radius:12px;border:1px solid #5a4738;background:transparent;color:#f4ebe0;font:700 13px Manrope,sans-serif;cursor:pointer}
 .admin-gate,.admin-panel{display:flex;flex-direction:column;gap:14px}
+.admin-gate[hidden],.admin-panel[hidden]{display:none!important}
 .admin-card{padding:18px;border-radius:18px;background:#2a211a;border:1px solid #4a3a2c;display:flex;flex-direction:column;gap:12px}
 .admin-card h2{margin:0;font-size:16px;font-family:Literata,Georgia,serif}
 .admin-card p,.admin-meta{margin:0;font-size:13px;color:#cbbba8;line-height:1.5}
@@ -89,6 +90,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       <div class="tabs" role="tablist">
         <button type="button" class="tab is-on" data-tab="resumo">Resumo</button>
         <button type="button" class="tab" data-tab="online">Online</button>
+        <button type="button" class="tab" data-tab="emails">E-mails</button>
         <button type="button" class="tab" data-tab="conteudo">Conteúdo</button>
         <button type="button" class="tab" data-tab="avisos">Avisos</button>
         <button type="button" class="tab" data-tab="sistema">Sistema</button>
@@ -99,7 +101,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
           <div class="kpi"><strong id="kpi-online">0</strong><span>Online agora</span></div>
           <div class="kpi"><strong id="kpi-hoje">0</strong><span>Visitas hoje</span></div>
           <div class="kpi"><strong id="kpi-total">0</strong><span>Visitas totais</span></div>
-          <div class="kpi"><strong id="kpi-pwa">0</strong><span>Aberturas PWA</span></div>
+          <div class="kpi"><strong id="kpi-emails">0</strong><span>E-mails</span></div>
         </div>
 
         <div class="admin-card">
@@ -116,6 +118,23 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
           <h2>Hoje no app</h2>
           <p class="admin-meta" id="banco-resumo">…</p>
           <p class="admin-meta" id="hoje-resumo"></p>
+        </div>
+      </div>
+
+      <div class="section" data-section="emails" hidden>
+        <div class="admin-card">
+          <h2>E-mails capturados</h2>
+          <p class="admin-meta" id="emails-resumo">Carregando…</p>
+          <div style="overflow:auto">
+            <table class="online-table">
+              <thead>
+                <tr><th>E-mail</th><th>Primeiro</th><th>Último</th><th>Vezes</th></tr>
+              </thead>
+              <tbody id="emails-body">
+                <tr><td colspan="4">Carregando…</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -304,6 +323,39 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
     return `<div class="bar-row"><span>${label}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><strong>${value}</strong></div>`;
   }
 
+  function fmtData(ts) {
+    if (!ts) return '—';
+    try {
+      return new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch { return '—'; }
+  }
+
+  async function carregarEmails() {
+    try {
+      const r = await fetch('/api/emails?key=' + encodeURIComponent(SENHA), { cache: 'no-store' });
+      const j = await r.json();
+      if (!j.ok) throw new Error('fail');
+      document.getElementById('emails-resumo').textContent = j.total + ' e-mail(s) no banco.';
+      const body = document.getElementById('emails-body');
+      if (!j.emails.length) {
+        body.innerHTML = '<tr><td colspan="4">Nenhum e-mail ainda.</td></tr>';
+      } else {
+        body.innerHTML = j.emails.map((e) => `
+          <tr>
+            <td>${e.email}</td>
+            <td>${fmtData(e.createdAt)}</td>
+            <td>${fmtData(e.lastAccess)}</td>
+            <td>${e.times || 1}</td>
+          </tr>
+        `).join('');
+      }
+    } catch {
+      document.getElementById('emails-resumo').textContent = 'Não foi possível carregar os e-mails.';
+      document.getElementById('emails-body').innerHTML =
+        '<tr><td colspan="4">API indisponível.</td></tr>';
+    }
+  }
+
   async function carregarStats() {
     try {
       const r = await fetch('/api/stats', { cache: 'no-store' });
@@ -312,7 +364,8 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       document.getElementById('kpi-online').textContent = j.online;
       document.getElementById('kpi-hoje').textContent = j.visitsToday;
       document.getElementById('kpi-total').textContent = j.visitsTotal;
-      document.getElementById('kpi-pwa').textContent = j.devices?.standalone || 0;
+      document.getElementById('kpi-emails').textContent = j.emailsTotal || 0;
+      carregarEmails();
 
       const max7 = Math.max(1, ...j.last7.map((x) => x.visits));
       document.getElementById('bars-7d').innerHTML = j.last7.map((x) =>

@@ -48,7 +48,17 @@
     document.head.appendChild(s);
   }
 
+  function garantirAcesso() {
+    if (document.querySelector('script[data-amens-acesso]')) return;
+    if (/admin\.html$/i.test(PAGE)) return;
+    const s = document.createElement('script');
+    s.src = 'js/acesso.js';
+    s.setAttribute('data-amens-acesso', '1');
+    document.head.appendChild(s);
+  }
+
   function montar() {
+    garantirAcesso();
     garantirAnalytics();
     if (document.querySelector('.app-tabbar')) return;
     // Painel admin não usa tabbar do membro

@@ -8,9 +8,38 @@ const ROOT = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT || 80);
 const ONLINE_MS = 90_000;
 const STATS_FILE = path.join(__dirname, 'data', 'stats.json');
+const EMAILS_FILE = path.join(__dirname, 'data', 'emails.json');
+const ADMIN_KEY = process.env.ADMIN_KEY || 'amens2026';
 
 const online = new Map();
 let stats = loadStats();
+let emails = loadEmails();
+
+function loadEmails() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(EMAILS_FILE, 'utf8'));
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveEmails() {
+  try {
+    fs.mkdirSync(path.dirname(EMAILS_FILE), { recursive: true });
+    fs.writeFileSync(EMAILS_FILE, JSON.stringify(emails, null, 0));
+  } catch {}
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(email) && email.length <= 120;
+}
+
+function adminOk(req, url) {
+  const key = url.searchParams.get('key') ||
+    String(req.headers['x-admin-key'] || '').trim();
+  return key && key === ADMIN_KEY;
+}
 
 function loadStats() {
   try {
@@ -139,6 +168,44 @@ async function handleApi(req, res, url) {
     return send(res, 200, { ok: true, online: online.size });
   }
 
+  if (url.pathname === '/api/access' && req.method === 'POST') {
+    const body = await readBody(req);
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!isValidEmail(email)) {
+      return send(res, 400, { ok: false, error: 'email_invalido' });
+    }
+    const now = Date.now();
+    const existing = emails.find((e) => e.email === email);
+    if (existing) {
+      existing.lastAccess = now;
+      existing.times = (existing.times || 1) + 1;
+      saveEmails();
+      return send(res, 200, { ok: true, email, returning: true });
+    }
+    emails.push({
+      email,
+      createdAt: now,
+      lastAccess: now,
+      times: 1,
+      ua: String(body.ua || '').slice(0, 160),
+      page: String(body.page || '').slice(0, 80)
+    });
+    saveEmails();
+    return send(res, 200, { ok: true, email, returning: false });
+  }
+
+  if (url.pathname === '/api/emails' && req.method === 'GET') {
+    if (!adminOk(req, url)) return send(res, 401, { ok: false, error: 'unauthorized' });
+    const list = [...emails]
+      .sort((a, b) => (b.lastAccess || b.createdAt || 0) - (a.lastAccess || a.createdAt || 0))
+      .slice(0, 500);
+    return send(res, 200, {
+      ok: true,
+      total: emails.length,
+      emails: list
+    });
+  }
+
   if (url.pathname === '/api/stats' && req.method === 'GET') {
     const now = Date.now();
     pruneOnline(now);
@@ -175,6 +242,7 @@ async function handleApi(req, res, url) {
       topPages,
       last7,
       onlineList: list,
+      emailsTotal: emails.length,
       serverTime: now,
       firstSeen: stats.firstSeen,
       lastSeen: stats.lastSeen
