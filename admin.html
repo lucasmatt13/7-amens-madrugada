@@ -315,6 +315,8 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   let poll = null;
   let supportPoll = null;
   let selectedSupportId = null;
+  let supportLoadSeq = 0;
+  let supportThreadsCache = [];
 
   document.getElementById('admin-url').textContent = location.origin + '/admin.html';
 
@@ -347,10 +349,11 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
     document.getElementById('admin-top').hidden = false;
     boot();
     carregarStats();
+    carregarSuporte(true);
     clearInterval(poll);
     clearInterval(supportPoll);
     poll = setInterval(carregarStats, 8000);
-    supportPoll = setInterval(() => carregarSuporte(true), 6000);
+    supportPoll = setInterval(() => carregarSuporte(true), 8000);
   }
 
   function setStatus(t) { status.textContent = t; }
@@ -448,7 +451,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       document.getElementById('kpi-emails').textContent = j.emailsTotal || 0;
       document.getElementById('kpi-support').textContent = j.supportOpen || 0;
       carregarEmails();
-      carregarSuporte(true);
+      // suporte tem poll próprio — evita corrida que abre a conversa errada
 
       const max7 = Math.max(1, ...j.last7.map((x) => x.visits));
       document.getElementById('bars-7d').innerHTML = j.last7.map((x) =>
@@ -484,14 +487,87 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
     }
   }
 
+  function supportLabel(t) {
+    if (t.email) return t.email;
+    if (t.id && t.id.startsWith('e:')) return t.id.slice(2);
+    return 'Sessão ' + String(t.id || '').slice(0, 8);
+  }
+
+  function highlightSupportThread(id) {
+    document.querySelectorAll('.support-thread-btn').forEach((b) => {
+      const bid = decodeURIComponent(b.getAttribute('data-id') || '');
+      b.classList.toggle('is-on', bid === id);
+    });
+  }
+
+  function renderSupportThreads(threads) {
+    const box = document.getElementById('support-threads');
+    if (!threads.length) {
+      box.innerHTML = '<p class="admin-meta">Nenhuma conversa ainda. Quando o membro mandar mensagem no chat, aparece aqui.</p>';
+      return;
+    }
+    box.innerHTML = threads.map((t) => {
+      const flag = t.waitingHuman
+        ? '<span class="pill wait">humano</span>'
+        : (t.status === 'open' ? '<span class="pill on">aberto</span>' : '<span class="pill">fechado</span>');
+      const unreadBadge = t.unreadAdmin ? `<span class="badge-unread">${t.unreadAdmin}</span>` : '';
+      return `
+        <button type="button" class="support-thread-btn ${selectedSupportId === t.id ? 'is-on' : ''}" data-id="${encodeURIComponent(t.id)}">
+          <div class="support-thread-top">
+            <span class="support-thread-name">${esc(supportLabel(t))}</span>
+            <span class="support-thread-flags">${flag}${unreadBadge}</span>
+          </div>
+          <span class="support-thread-preview">${esc(t.preview || 'Sem mensagens')}</span>
+          <span class="support-thread-meta">${fmtData(t.updatedAt)} · ${t.count || 0} msgs · ${t.human ? 'atendente' : 'bot'}</span>
+        </button>`;
+    }).join('');
+
+    box.querySelectorAll('.support-thread-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = decodeURIComponent(btn.getAttribute('data-id') || '');
+        if (id) abrirConversa(id, false);
+      });
+    });
+  }
+
+  function pintarConversa(t) {
+    document.getElementById('support-thread-title').textContent = supportLabel(t);
+    document.getElementById('support-thread-meta').textContent =
+      `${t.page || 'app'} · ${t.waitingHuman ? 'PEDIU ATENDENTE' : (t.human ? 'atendente ativo' : 'bot automático')} · ${t.status}`;
+    const log = document.getElementById('support-chat-log');
+    const msgs = t.messages || [];
+    if (!msgs.length) {
+      log.innerHTML = '<div class="support-empty">Sem mensagens nesta conversa.</div>';
+    } else {
+      log.innerHTML = msgs.map((m) => `
+        <div class="support-bubble ${m.role === 'user' ? 'user' : (m.role === 'agent' ? 'agent' : 'bot')}">
+          <small>${m.role === 'user' ? 'Membro' : (m.role === 'agent' ? 'Você (admin)' : 'Bot')} · ${fmtData(m.at)}</small>
+          ${esc(m.text)}
+        </div>
+      `).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+    const reply = document.getElementById('support-reply');
+    const replyBtn = document.getElementById('btn-support-reply');
+    if (t.waitingHuman) {
+      reply.placeholder = 'Membro pediu humano — responda aqui…';
+      replyBtn.textContent = 'Responder agora';
+    } else {
+      reply.placeholder = 'Resposta do atendente para o membro…';
+      replyBtn.textContent = 'Enviar';
+    }
+  }
+
   async function carregarSuporte(silent) {
     try {
       const r = await fetch('/api/support/threads?key=' + encodeURIComponent(SENHA), { cache: 'no-store' });
       const j = await r.json();
       if (!j.ok) throw new Error('fail');
       const threads = j.threads || [];
-      const unread = threads.reduce((n, t) => n + (t.unreadAdmin || 0), 0)
-        + threads.filter((t) => t.waitingHuman).length;
+      supportThreadsCache = threads;
+
+      const waiting = threads.filter((t) => t.waitingHuman && t.status === 'open').length;
+      const unread = threads.reduce((n, t) => n + (t.unreadAdmin || 0), 0) + waiting;
       const badge = document.getElementById('badge-suporte');
       if (unread > 0) {
         badge.hidden = false;
@@ -500,11 +576,10 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
         badge.hidden = true;
       }
       document.getElementById('support-resumo').textContent =
-        `${j.open || 0} aberto(s) · ${j.waiting || 0} pedindo atendente · ${j.total || 0} no total`;
+        `${j.open || 0} aberto(s) · ${waiting} pedindo atendente · ${j.total || 0} no total`;
 
-      const box = document.getElementById('support-threads');
       if (!threads.length) {
-        box.innerHTML = '<p class="admin-meta">Nenhuma conversa ainda. Quando o membro mandar mensagem no chat, aparece aqui.</p>';
+        renderSupportThreads(threads);
         if (!silent) {
           selectedSupportId = null;
           document.getElementById('support-thread-title').textContent = 'Nenhuma conversa';
@@ -515,35 +590,15 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
         return;
       }
 
-      if (!selectedSupportId || !threads.some((t) => t.id === selectedSupportId)) {
-        selectedSupportId = threads[0].id;
+      const stillExists = selectedSupportId && threads.some((t) => t.id === selectedSupportId);
+      if (!stillExists) {
+        // prioriza quem pediu atendente
+        const waitingThread = threads.find((t) => t.waitingHuman && t.status === 'open');
+        selectedSupportId = (waitingThread || threads[0]).id;
       }
 
-      box.innerHTML = threads.map((t) => {
-        const label = t.email || (t.id.startsWith('e:') ? t.id.slice(2) : ('Sessão ' + t.id.slice(0, 8)));
-        const flag = t.waitingHuman
-          ? '<span class="pill wait">humano</span>'
-          : (t.status === 'open' ? '<span class="pill on">aberto</span>' : '<span class="pill">fechado</span>');
-        const unreadBadge = t.unreadAdmin ? `<span class="badge-unread">${t.unreadAdmin}</span>` : '';
-        return `
-          <button type="button" class="support-thread-btn ${selectedSupportId === t.id ? 'is-on' : ''}" data-id="${esc(t.id)}">
-            <div class="support-thread-top">
-              <span class="support-thread-name">${esc(label)}</span>
-              <span class="support-thread-flags">${flag}${unreadBadge}</span>
-            </div>
-            <span class="support-thread-preview">${esc(t.preview || 'Sem mensagens')}</span>
-            <span class="support-thread-meta">${fmtData(t.updatedAt)} · ${t.count || 0} msgs · ${t.human ? 'atendente' : 'bot'}</span>
-          </button>`;
-      }).join('');
-
-      box.querySelectorAll('.support-thread-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-id');
-          if (id) abrirConversa(id);
-        });
-      });
-
-      await abrirConversa(selectedSupportId, !!silent);
+      renderSupportThreads(threads);
+      await abrirConversa(selectedSupportId, true);
     } catch (err) {
       if (!silent) {
         document.getElementById('support-resumo').textContent = 'Não foi possível carregar o suporte.';
@@ -554,44 +609,38 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 
   async function abrirConversa(id, quiet) {
     if (!id) return;
+    const seq = ++supportLoadSeq;
     selectedSupportId = id;
-    document.querySelectorAll('.support-thread-btn').forEach((b) => {
-      b.classList.toggle('is-on', b.getAttribute('data-id') === id);
-    });
+    highlightSupportThread(id);
+
+    // pinta na hora com cache da lista, se houver
+    const cached = supportThreadsCache.find((t) => t.id === id);
+    if (cached && !quiet) {
+      document.getElementById('support-thread-title').textContent = supportLabel(cached);
+      document.getElementById('support-thread-meta').textContent = 'Carregando mensagens…';
+    }
+
     try {
       const r = await fetch(
         '/api/support/thread?id=' + encodeURIComponent(id) + '&key=' + encodeURIComponent(SENHA),
         { cache: 'no-store' }
       );
       const j = await r.json();
+      // ignora resposta atrasada de outra conversa
+      if (seq !== supportLoadSeq || selectedSupportId !== id) return;
       if (!j.ok || !j.thread) throw new Error('fail');
-      const t = j.thread;
-      const title = t.email || (t.id.startsWith('e:') ? t.id.slice(2) : ('Sessão ' + t.id.slice(0, 8)));
-      document.getElementById('support-thread-title').textContent = title;
-      document.getElementById('support-thread-meta').textContent =
-        `${t.page || 'app'} · ${t.waitingHuman ? 'pediu atendente' : (t.human ? 'atendente ativo' : 'bot automático')} · ${t.status}`;
-      const log = document.getElementById('support-chat-log');
-      const msgs = t.messages || [];
-      if (!msgs.length) {
-        log.innerHTML = '<div class="support-empty">Sem mensagens nesta conversa.</div>';
-      } else {
-        log.innerHTML = msgs.map((m) => `
-          <div class="support-bubble ${m.role === 'user' ? 'user' : (m.role === 'agent' ? 'agent' : 'bot')}">
-            <small>${m.role === 'user' ? 'Membro' : (m.role === 'agent' ? 'Você (admin)' : 'Bot')} · ${fmtData(m.at)}</small>
-            ${esc(m.text)}
-          </div>
-        `).join('');
-        log.scrollTop = log.scrollHeight;
-      }
+      pintarConversa(j.thread);
       if (!quiet) document.getElementById('support-status').textContent = '';
     } catch {
+      if (seq !== supportLoadSeq || selectedSupportId !== id) return;
       document.getElementById('support-status').textContent = 'Falha ao abrir conversa. Clique em Atualizar.';
     }
   }
 
   async function responderSuporte() {
     const text = document.getElementById('support-reply').value.trim();
-    if (!selectedSupportId || !text) {
+    const id = selectedSupportId;
+    if (!id || !text) {
       document.getElementById('support-status').textContent = 'Selecione uma conversa e escreva a mensagem.';
       return;
     }
@@ -600,14 +649,20 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       const r = await fetch('/api/support/reply?key=' + encodeURIComponent(SENHA), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: selectedSupportId, message: text, key: SENHA })
+        body: JSON.stringify({ id, message: text, key: SENHA })
       });
       const j = await r.json();
       if (!j.ok) throw new Error('fail');
       document.getElementById('support-reply').value = '';
       document.getElementById('support-status').textContent = 'Mensagem enviada ao membro.';
-      await abrirConversa(selectedSupportId);
-      await carregarSuporte(true);
+      await abrirConversa(id, false);
+      // atualiza só a lista, sem trocar a conversa aberta
+      const list = await fetch('/api/support/threads?key=' + encodeURIComponent(SENHA), { cache: 'no-store' }).then((x) => x.json());
+      if (list.ok) {
+        supportThreadsCache = list.threads || [];
+        renderSupportThreads(supportThreadsCache);
+        highlightSupportThread(id);
+      }
     } catch {
       document.getElementById('support-status').textContent = 'Não foi possível enviar.';
     }
