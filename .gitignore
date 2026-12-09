@@ -8,8 +8,11 @@ node_modules/
 .vscode/
 .idea/
 assets/video/_orig/
+data/
 _*.js
+!server.mjs
 _*.mjs
+!scripts/coolify-setup.mjs
 _check.js
 _patch*.js
 _gen*.js

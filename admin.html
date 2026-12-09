@@ -4,172 +4,284 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c2b20">
-<meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.webmanifest">
-<title>Admin · Notificações</title>
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · 7 Améns</title>
 <link rel="stylesheet" href="assets/fonts/manrope.css">
-<link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/support.css">
-<link rel="stylesheet" href="css/app-shell.css">
 <link rel="stylesheet" href="assets/fonts/literata.css">
+<link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/premium.css">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
 <style>
+body{background:oklch(0.18 0.02 50);color:#f4ebe0}
+.app{max-width:920px}
+.admin-wrap{padding:20px 18px 40px;display:flex;flex-direction:column;gap:16px}
+.admin-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-top h1{margin:0;font-family:Literata,Georgia,serif;font-size:26px;font-weight:700}
+.admin-top p{margin:4px 0 0;font-size:13px;color:#cbbba8}
+.admin-logout{height:40px;padding:0 14px;border-radius:12px;border:1px solid #5a4738;background:transparent;color:#f4ebe0;font:700 13px Manrope,sans-serif;cursor:pointer}
 .admin-gate,.admin-panel{display:flex;flex-direction:column;gap:14px}
-.admin-card{padding:18px;border-radius:18px;background:var(--painel);color:var(--card-ink);border:1px solid var(--painel-borda);display:flex;flex-direction:column;gap:12px}
-.admin-card h2{margin:0;font-size:17px}
-.admin-card p,.admin-meta{margin:0;font-size:13px;color:var(--painel-suave);line-height:1.5}
-.admin-card label{font-size:12px;font-weight:700;color:var(--painel-suave)}
+.admin-card{padding:18px;border-radius:18px;background:#2a211a;border:1px solid #4a3a2c;display:flex;flex-direction:column;gap:12px}
+.admin-card h2{margin:0;font-size:16px;font-family:Literata,Georgia,serif}
+.admin-card p,.admin-meta{margin:0;font-size:13px;color:#cbbba8;line-height:1.5}
+.admin-card label{font-size:12px;font-weight:700;color:#cbbba8}
 .admin-card input,.admin-card select,.admin-card textarea{
-  width:100%;border-radius:12px;border:1px solid var(--painel-borda);background:oklch(0.22 0.02 50);
-  color:var(--card-ink);padding:12px;font:14px Manrope,sans-serif;box-sizing:border-box
+  width:100%;border-radius:12px;border:1px solid #4a3a2c;background:#1c1612;
+  color:#f4ebe0;padding:12px;font:14px Manrope,sans-serif;box-sizing:border-box
 }
 .admin-card textarea{min-height:90px;resize:vertical}
 .admin-card button,.admin-actions button{
-  height:46px;border:0;border-radius:12px;background:var(--accent);color:var(--dark-on-accent);
+  height:46px;border:0;border-radius:12px;background:#e2c47a;color:#2a2118;
   font:800 14px Manrope,sans-serif;cursor:pointer
 }
-.admin-actions{display:grid;gap:8px}
-.admin-actions .ghost{background:transparent;border:1px solid var(--painel-borda);color:var(--card-ink)}
+.admin-actions{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.admin-actions{grid-template-columns:1fr}}
+.admin-actions .ghost{background:transparent;border:1px solid #4a3a2c;color:#f4ebe0}
 .admin-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px}
-.admin-item{padding:10px 12px;border-radius:12px;background:oklch(0.22 0.02 50);cursor:pointer;border:1px solid transparent}
-.admin-item.is-on{border-color:var(--accent)}
+.admin-item{padding:10px 12px;border-radius:12px;background:#1c1612;cursor:pointer;border:1px solid transparent;text-align:left;color:inherit;font:inherit}
+.admin-item.is-on{border-color:#e2c47a}
 .admin-item strong{display:block;font-size:13px}
-.admin-item span{font-size:12px;color:var(--painel-suave)}
-.admin-status{min-height:18px;font-size:12px;color:var(--accent)}
-.admin-gate input{height:48px}
+.admin-item span{font-size:12px;color:#cbbba8}
+.admin-status{min-height:18px;font-size:12px;color:#e2c47a}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:720px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:14px;border-radius:16px;background:#1c1612;border:1px solid #4a3a2c}
+.kpi strong{display:block;font-size:28px;font-family:Literata,Georgia,serif;line-height:1.1}
+.kpi span{font-size:12px;color:#cbbba8;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:12px}
+.bar-track{height:8px;border-radius:999px;background:#3a2d24;overflow:hidden}
+.bar-fill{height:100%;background:#e2c47a;border-radius:inherit}
+.online-table{width:100%;border-collapse:collapse;font-size:12px}
+.online-table th,.online-table td{padding:8px 6px;border-bottom:1px solid #3a2d24;text-align:left}
+.online-table th{color:#cbbba8;font-weight:700}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#3a2d24;font-size:11px;font-weight:700}
+.pill.on{background:#2f4a34;color:#b7e0c0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{height:38px;padding:0 14px;border-radius:999px;border:1px solid #4a3a2c;background:transparent;color:#cbbba8;font:700 12px Manrope,sans-serif;cursor:pointer}
+.tab.is-on{background:#e2c47a;color:#2a2118;border-color:#e2c47a}
+.section[hidden]{display:none !important}
+.dot{width:8px;height:8px;border-radius:50%;background:#6ecf8a;display:inline-block;margin-right:6px;box-shadow:0 0 0 4px rgba(110,207,138,.15)}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="header">
-    <button class="back-btn" type="button" onclick="location.href='mais.html'">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
-      <span>Voltar</span>
-    </button>
-    <div class="avatar"><img src="assets/images/icon-96.png" alt="" width="44" height="44"></div>
-  </div>
-
-  <main class="content">
-    <div class="heading-block">
-      <h1 class="title title-md">Painel admin</h1>
-      <p class="subtext">Teste avisos, escolha salmo/mensagem do banco atual e agende lembretes neste aparelho.</p>
+  <div class="admin-wrap">
+    <div class="admin-top">
+      <div>
+        <h1>Painel admin</h1>
+        <p>Acesso interno · não aparece para o membro</p>
+      </div>
+      <button type="button" class="admin-logout" id="sair" hidden>Sair</button>
     </div>
 
     <section class="admin-gate" id="gate">
       <div class="admin-card">
-        <h2>Acesso</h2>
-        <p>Senha do painel (local neste celular).</p>
+        <h2>Entrar</h2>
+        <p>Área restrita para análise, avisos e operação do app.</p>
         <label for="senha">Senha</label>
-        <input id="senha" type="password" autocomplete="current-password" placeholder="Digite a senha">
+        <input id="senha" type="password" autocomplete="current-password" placeholder="Senha do painel">
         <button type="button" id="entrar">Entrar</button>
         <p class="admin-status" id="gate-status"></p>
       </div>
     </section>
 
     <section class="admin-panel" id="painel" hidden>
-      <div class="admin-card">
-        <h2>Banco atual</h2>
-        <p class="admin-meta" id="banco-resumo">Carregando…</p>
-        <p class="admin-meta" id="hoje-resumo"></p>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab is-on" data-tab="resumo">Resumo</button>
+        <button type="button" class="tab" data-tab="online">Online</button>
+        <button type="button" class="tab" data-tab="conteudo">Conteúdo</button>
+        <button type="button" class="tab" data-tab="avisos">Avisos</button>
+        <button type="button" class="tab" data-tab="sistema">Sistema</button>
       </div>
 
-      <div class="admin-card">
-        <h2>Notificação de teste</h2>
-        <p>Envia um aviso imediato neste celular (precisa de permissão).</p>
-        <div class="admin-actions">
-          <button type="button" id="btn-perm">Ativar permissão</button>
-          <button type="button" class="ghost" id="btn-teste">Enviar teste</button>
-          <button type="button" class="ghost" id="btn-salmo-agora">Salmo do dia agora</button>
-          <button type="button" class="ghost" id="btn-msg-agora">Mensagem do dia agora</button>
+      <div class="section" data-section="resumo">
+        <div class="kpi-grid">
+          <div class="kpi"><strong id="kpi-online">0</strong><span>Online agora</span></div>
+          <div class="kpi"><strong id="kpi-hoje">0</strong><span>Visitas hoje</span></div>
+          <div class="kpi"><strong id="kpi-total">0</strong><span>Visitas totais</span></div>
+          <div class="kpi"><strong id="kpi-pwa">0</strong><span>Aberturas PWA</span></div>
         </div>
-        <p class="admin-status" id="status"></p>
-      </div>
 
-      <div class="admin-card">
-        <h2>Lembrete automático</h2>
-        <p>Dispara no horário escolhido enquanto o app/PWA estiver aberto neste aparelho.</p>
-        <label for="hora">Horário</label>
-        <input id="hora" type="time" value="06:00">
-        <label for="tipo">Conteúdo</label>
-        <select id="tipo">
-          <option value="salmo">Salmo do dia (só Salmos do banco)</option>
-          <option value="mensagem">Mensagem do dia (banco completo)</option>
-          <option value="lembrete">Só lembrete de oração</option>
-        </select>
-        <div class="admin-actions">
-          <button type="button" id="btn-salvar-lembrete">Salvar lembrete</button>
-          <button type="button" class="ghost" id="btn-desligar">Desligar</button>
+        <div class="admin-card">
+          <h2>Últimos 7 dias</h2>
+          <div class="bars" id="bars-7d"></div>
         </div>
-        <p class="admin-status" id="lembrete-status"></p>
+
+        <div class="admin-card">
+          <h2>Páginas mais vistas</h2>
+          <div class="bars" id="bars-pages"></div>
+        </div>
+
+        <div class="admin-card">
+          <h2>Hoje no app</h2>
+          <p class="admin-meta" id="banco-resumo">…</p>
+          <p class="admin-meta" id="hoje-resumo"></p>
+        </div>
       </div>
 
-      <div class="admin-card">
-        <h2>Escolher e enviar do banco</h2>
-        <p>Toque em um item abaixo e envie como notificação de teste.</p>
-        <label for="filtro">Mostrar</label>
-        <select id="filtro">
-          <option value="salmos">Só Salmos</option>
-          <option value="todas">Todas as mensagens</option>
-        </select>
-        <div class="admin-list" id="lista"></div>
-        <label for="titulo">Título</label>
-        <input id="titulo" maxlength="80" placeholder="Título da notificação">
-        <label for="corpo">Texto</label>
-        <textarea id="corpo" maxlength="240" placeholder="Texto curto da notificação"></textarea>
-        <button type="button" id="btn-enviar-escolhida">Enviar selecionada</button>
+      <div class="section" data-section="online" hidden>
+        <div class="admin-card">
+          <h2><span class="dot"></span>Pessoas online</h2>
+          <p class="admin-meta">Sessões ativas nos últimos 90 segundos. Atualiza a cada 8s.</p>
+          <div style="overflow:auto">
+            <table class="online-table">
+              <thead>
+                <tr><th>Sessão</th><th>Página</th><th>Dispositivo</th><th>Há</th></tr>
+              </thead>
+              <tbody id="online-body">
+                <tr><td colspan="4">Carregando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h2>Dispositivos (acumulado)</h2>
+          <p class="admin-meta" id="devices-resumo">—</p>
+        </div>
       </div>
 
-      <div class="admin-card">
-        <h2>Aviso customizado</h2>
-        <label for="custom-titulo">Título</label>
-        <input id="custom-titulo" maxlength="80" value="7 Améns da Madrugada">
-        <label for="custom-corpo">Mensagem</label>
-        <textarea id="custom-corpo" maxlength="240" placeholder="Escreva o aviso…"></textarea>
-        <button type="button" id="btn-custom">Enviar aviso</button>
+      <div class="section" data-section="conteudo" hidden>
+        <div class="admin-card">
+          <h2>Banco espiritual</h2>
+          <p class="admin-meta" id="conteudo-resumo">—</p>
+          <label for="filtro">Mostrar</label>
+          <select id="filtro">
+            <option value="salmos">Só Salmos</option>
+            <option value="todas">Todas as mensagens</option>
+          </select>
+          <div class="admin-list" id="lista"></div>
+        </div>
+      </div>
+
+      <div class="section" data-section="avisos" hidden>
+        <div class="admin-card">
+          <h2>Notificações neste aparelho</h2>
+          <p>Testes locais (precisam de permissão no browser/PWA).</p>
+          <div class="admin-actions">
+            <button type="button" id="btn-perm">Ativar permissão</button>
+            <button type="button" class="ghost" id="btn-teste">Enviar teste</button>
+            <button type="button" class="ghost" id="btn-salmo-agora">Salmo do dia</button>
+            <button type="button" class="ghost" id="btn-msg-agora">Mensagem do dia</button>
+          </div>
+          <p class="admin-status" id="status"></p>
+        </div>
+
+        <div class="admin-card">
+          <h2>Lembrete automático</h2>
+          <label for="hora">Horário</label>
+          <input id="hora" type="time" value="06:00">
+          <label for="tipo">Conteúdo</label>
+          <select id="tipo">
+            <option value="salmo">Salmo do dia</option>
+            <option value="mensagem">Mensagem do dia</option>
+            <option value="lembrete">Só lembrete de oração</option>
+          </select>
+          <div class="admin-actions">
+            <button type="button" id="btn-salvar-lembrete">Salvar</button>
+            <button type="button" class="ghost" id="btn-desligar">Desligar</button>
+          </div>
+          <p class="admin-status" id="lembrete-status"></p>
+        </div>
+
+        <div class="admin-card">
+          <h2>Enviar do banco</h2>
+          <label for="titulo">Título</label>
+          <input id="titulo" maxlength="80">
+          <label for="corpo">Texto</label>
+          <textarea id="corpo" maxlength="240"></textarea>
+          <button type="button" id="btn-enviar-escolhida">Enviar selecionada</button>
+        </div>
+
+        <div class="admin-card">
+          <h2>Aviso customizado</h2>
+          <label for="custom-titulo">Título</label>
+          <input id="custom-titulo" maxlength="80" value="7 Améns da Madrugada">
+          <label for="custom-corpo">Mensagem</label>
+          <textarea id="custom-corpo" maxlength="240"></textarea>
+          <button type="button" id="btn-custom">Enviar aviso</button>
+        </div>
+      </div>
+
+      <div class="section" data-section="sistema" hidden>
+        <div class="admin-card">
+          <h2>Diagnóstico PWA</h2>
+          <p class="admin-meta" id="sys-resumo">—</p>
+          <div class="admin-actions">
+            <button type="button" class="ghost" id="btn-refresh-stats">Atualizar métricas</button>
+            <button type="button" class="ghost" id="btn-open-site">Abrir site</button>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h2>Acesso</h2>
+          <p class="admin-meta">URL direta (não aparece no app do membro):</p>
+          <p class="admin-meta"><strong id="admin-url"></strong></p>
+        </div>
       </div>
     </section>
-  </main>
+  </div>
 </div>
 
 <script src="js/mensagens.js"></script>
 <script src="js/notificacoes.js"></script>
-<script src="js/nav.js"></script>
-<script src="js/pwa.js"></script>
 <script>
   const SENHA = 'amens2026';
   const gate = document.getElementById('gate');
   const painel = document.getElementById('painel');
   const status = document.getElementById('status');
+  const sair = document.getElementById('sair');
   let selecionada = null;
+  let poll = null;
 
-  if (sessionStorage.getItem('amens-admin') === '1') {
-    gate.hidden = true;
-    painel.hidden = false;
-    boot();
-  }
+  document.getElementById('admin-url').textContent = location.origin + '/admin.html';
+
+  if (sessionStorage.getItem('amens-admin') === '1') unlock();
 
   document.getElementById('entrar').addEventListener('click', () => {
     const ok = document.getElementById('senha').value === SENHA;
     document.getElementById('gate-status').textContent = ok ? '' : 'Senha incorreta.';
     if (!ok) return;
     sessionStorage.setItem('amens-admin', '1');
+    unlock();
+  });
+  document.getElementById('senha').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('entrar').click();
+  });
+
+  sair.addEventListener('click', () => {
+    sessionStorage.removeItem('amens-admin');
+    location.reload();
+  });
+
+  function unlock() {
     gate.hidden = true;
     painel.hidden = false;
+    sair.hidden = false;
     boot();
-  });
+    carregarStats();
+    clearInterval(poll);
+    poll = setInterval(carregarStats, 8000);
+  }
 
   function setStatus(t) { status.textContent = t; }
 
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('is-on', t === tab));
+      document.querySelectorAll('.section').forEach((s) => {
+        s.hidden = s.dataset.section !== tab.dataset.tab;
+      });
+    });
+  });
+
   function boot() {
     const info = DIARIO.listarParaAdmin();
-    document.getElementById('banco-resumo').textContent =
-      `${info.total} mensagens no banco · ${info.salmos} Salmos · ${info.gerais} outras passagens`;
-
+    const txt = `${info.total} mensagens · ${info.salmos} Salmos · ${info.gerais} outras`;
+    document.getElementById('banco-resumo').textContent = txt;
+    document.getElementById('conteudo-resumo').textContent = txt;
     const salmo = DIARIO.getSalmoDoDia();
     const msg = DIARIO.getMensagemDoDia();
     document.getElementById('hoje-resumo').textContent =
-      `Hoje → Salmo: ${salmo.ref} · Mensagem: ${msg.ref}`;
+      `Salmo de hoje: ${salmo.ref} · Mensagem: ${msg.ref}`;
 
     const cfg = NOTIF.lerCfg();
     if (cfg.hora) document.getElementById('hora').value = cfg.hora;
@@ -178,7 +290,61 @@
       ? `Ativo às ${cfg.hora} (${cfg.tipo}).`
       : 'Lembrete desligado.';
 
+    const sw = 'serviceWorker' in navigator;
+    const notif = 'Notification' in window ? Notification.permission : 'n/a';
+    const stand = window.matchMedia('(display-mode: standalone)').matches;
+    document.getElementById('sys-resumo').textContent =
+      `SW: ${sw ? 'ok' : 'não'} · Notificações: ${notif} · Standalone: ${stand ? 'sim' : 'não'} · ${navigator.userAgent.slice(0, 70)}…`;
+
     renderLista();
+  }
+
+  function barHtml(label, value, max) {
+    const pct = max ? Math.max(4, Math.round((value / max) * 100)) : 0;
+    return `<div class="bar-row"><span>${label}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><strong>${value}</strong></div>`;
+  }
+
+  async function carregarStats() {
+    try {
+      const r = await fetch('/api/stats', { cache: 'no-store' });
+      const j = await r.json();
+      if (!j.ok) throw new Error('fail');
+      document.getElementById('kpi-online').textContent = j.online;
+      document.getElementById('kpi-hoje').textContent = j.visitsToday;
+      document.getElementById('kpi-total').textContent = j.visitsTotal;
+      document.getElementById('kpi-pwa').textContent = j.devices?.standalone || 0;
+
+      const max7 = Math.max(1, ...j.last7.map((x) => x.visits));
+      document.getElementById('bars-7d').innerHTML = j.last7.map((x) =>
+        barHtml(x.day.slice(5), x.visits, max7)
+      ).join('');
+
+      const maxP = Math.max(1, ...(j.topPages.map((x) => x.count).concat([1])));
+      document.getElementById('bars-pages').innerHTML = (j.topPages.length
+        ? j.topPages.map((x) => barHtml(x.page.replace('.html', ''), x.count, maxP)).join('')
+        : '<p class="admin-meta">Ainda sem dados de páginas.</p>');
+
+      document.getElementById('devices-resumo').textContent =
+        `Mobile: ${j.devices.mobile} · Desktop: ${j.devices.desktop} · PWA instalado: ${j.devices.standalone}`;
+
+      const body = document.getElementById('online-body');
+      if (!j.onlineList.length) {
+        body.innerHTML = '<tr><td colspan="4">Ninguém online no momento.</td></tr>';
+      } else {
+        body.innerHTML = j.onlineList.map((u) => `
+          <tr>
+            <td><span class="pill on">${u.id}</span></td>
+            <td>${u.page}</td>
+            <td>${u.mobile ? 'Mobile' : 'Desktop'}${u.standalone ? ' · PWA' : ''}</td>
+            <td>${u.agoSec}s</td>
+          </tr>
+        `).join('');
+      }
+    } catch {
+      document.getElementById('kpi-online').textContent = '—';
+      document.getElementById('online-body').innerHTML =
+        '<tr><td colspan="4">API de presença indisponível neste ambiente.</td></tr>';
+    }
   }
 
   function renderLista() {
@@ -192,7 +358,6 @@
         <span>${m.texto.slice(0, 90)}${m.texto.length > 90 ? '…' : ''}</span>
       </button>
     `).join('');
-
     box.querySelectorAll('.admin-item').forEach((el) => {
       el.addEventListener('click', () => {
         box.querySelectorAll('.admin-item').forEach((x) => x.classList.remove('is-on'));
@@ -206,6 +371,8 @@
   }
 
   document.getElementById('filtro').addEventListener('change', renderLista);
+  document.getElementById('btn-refresh-stats').addEventListener('click', carregarStats);
+  document.getElementById('btn-open-site').addEventListener('click', () => window.open('index.html', '_blank'));
 
   document.getElementById('btn-perm').addEventListener('click', async () => {
     const p = await NOTIF.pedirPermissao();

@@ -38,8 +38,21 @@
     return item.match.includes(PAGE);
   }
 
+  function garantirAnalytics() {
+    if (document.querySelector('script[data-amens-analytics]')) return;
+    if (/admin\.html$/i.test(PAGE)) return;
+    const s = document.createElement('script');
+    s.src = 'js/analytics.js';
+    s.defer = true;
+    s.setAttribute('data-amens-analytics', '1');
+    document.head.appendChild(s);
+  }
+
   function montar() {
+    garantirAnalytics();
     if (document.querySelector('.app-tabbar')) return;
+    // Painel admin não usa tabbar do membro
+    if (/admin\.html$/i.test(PAGE)) return;
     const nav = document.createElement('nav');
     nav.className = 'app-tabbar';
     nav.setAttribute('aria-label', 'Navegação principal');

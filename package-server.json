@@ -1,0 +1,8 @@
+{
+  "name": "7-amens-madrugada",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
