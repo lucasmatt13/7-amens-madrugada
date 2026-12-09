@@ -1,0 +1,47 @@
+{
+  "name": "7 Améns da Madrugada",
+  "short_name": "7 Améns",
+  "description": "Sua jornada de oração: 7 Améns, Arcanjos e Cântico Angelical.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f1e8",
+  "theme_color": "#3c2b20",
+  "lang": "pt-BR",
+  "categories": ["lifestyle", "education"],
+  "icons": [
+    {
+      "src": "assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "7 Orações",
+      "short_name": "Orações",
+      "url": "./novena.html",
+      "icons": [{ "src": "assets/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mensagem do Dia",
+      "short_name": "Mensagem",
+      "url": "./index.html#mensagem",
+      "icons": [{ "src": "assets/images/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

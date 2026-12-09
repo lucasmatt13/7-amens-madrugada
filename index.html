@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Área de membros dos 7 Améns da Madrugada: orações guiadas, arcanjos e cântico angelical.">
+<meta name="theme-color" content="#3c2b20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="7 Améns">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Início — 7 Améns da Madrugada</title>
+<link rel="stylesheet" href="assets/fonts/manrope.css">
+<link rel="stylesheet" href="assets/fonts/literata.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/support.css">
+<link rel="stylesheet" href="css/app-shell.css">
+<link rel="stylesheet" href="css/premium.css?v=6">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
+<link rel="apple-touch-icon" href="assets/images/icon-180.png">
+</head>
+<body class="page-home">
+<div class="app">
+
+  <main class="content home">
+    <section class="home-top" aria-label="Marca">
+      <div class="home-brand">
+        <img class="home-brand-mark" src="assets/images/icon-96.png" alt="" width="52" height="52">
+        <div class="home-brand-copy">
+          <p class="home-brand-kicker" id="saudacao">Bom dia</p>
+          <h1 class="home-brand-title">7 Améns da Madrugada</h1>
+          <p class="home-lead">Uma oração por dia. No seu ritmo.</p>
+        </div>
+      </div>
+    </section>
+
+    <a class="home-hero-card" id="progress-cta" href="dia.html?dia=0#dia=0">
+      <img class="home-hero-media" src="assets/images/home/7-oracoes.jpg" alt="" width="960" height="960" fetchpriority="high" decoding="async">
+      <div class="home-hero-shade" aria-hidden="true"></div>
+      <div class="home-hero-body">
+        <span class="home-hero-badge">Jornada principal</span>
+        <h2 class="home-hero-title">7 Orações Sagradas</h2>
+        <p class="home-hero-text" id="progress-text">Abra a Introdução e prepare sua primeira madrugada.</p>
+        <div class="home-hero-row">
+          <span class="home-hero-cta" id="progress-cta-label">Começar agora</span>
+          <span class="home-hero-pct" id="progress-pct">0%</span>
+        </div>
+      </div>
+    </a>
+
+    <button type="button" class="home-salmo" id="btn-salmo" onclick="abrirSalmoDoDia()">
+      <span class="home-salmo-kicker">Salmo do dia</span>
+      <strong class="home-salmo-ref" id="salmo-preview-ref">Salmos</strong>
+      <span class="home-salmo-texto" id="salmo-preview-texto">Uma palavra para fortalecer o coração.</span>
+    </button>
+
+    <section class="home-more" aria-labelledby="extras-title">
+      <h2 class="home-more-title" id="extras-title">Continuar explorando</h2>
+      <a class="home-more-item" href="arcanjos.html" id="card-arcanjos">
+        <img src="assets/images/home/arcanjos.jpg" alt="" width="112" height="112" loading="lazy" decoding="async">
+        <div>
+          <h3>Quatro Arcanjos</h3>
+          <p>12 orações de proteção e sabedoria</p>
+        </div>
+      </a>
+      <a class="home-more-item" href="cantico.html" id="card-cantico">
+        <img src="assets/images/home/cantico.jpg" alt="" width="112" height="112" loading="lazy" decoding="async">
+        <div>
+          <h3>Cântico Angelical</h3>
+          <p>7 dias com áudio guiado</p>
+        </div>
+      </a>
+    </section>
+  </main>
+</div>
+
+<div class="modal-scrim" id="msg-modal" role="dialog" aria-modal="true" aria-labelledby="msg-ref">
+  <div class="modal-card modal-mensagem">
+    <div class="modal-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </div>
+    <div class="modal-heading">
+      <h3 id="msg-ref">Referência</h3>
+    </div>
+    <p id="msg-texto" class="msg-texto"></p>
+    <p id="msg-reflexao" class="msg-reflexao"></p>
+    <div class="modal-actions">
+      <button class="modal-btn primary" type="button" onclick="document.getElementById('msg-modal').classList.remove('open')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/mensagens.js"></script>
+<script src="js/progresso.js"></script>
+<script src="js/notificacoes.js"></script>
+<script>
+  function saudacaoHora() {
+    const h = new Date().getHours();
+    if (h < 12) return 'Bom dia';
+    if (h < 18) return 'Boa tarde';
+    return 'Boa noite';
+  }
+
+  function abrirSalmoDoDia() {
+    const msg = DIARIO.getSalmoDoDia();
+    document.getElementById('msg-ref').textContent = msg.ref;
+    document.getElementById('msg-texto').textContent = `“${msg.texto}”`;
+    document.getElementById('msg-reflexao').textContent = msg.reflexao;
+    document.getElementById('msg-modal').classList.add('open');
+  }
+
+  document.getElementById('msg-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'msg-modal') e.target.classList.remove('open');
+  });
+
+  document.getElementById('saudacao').textContent = saudacaoHora();
+
+  (function pintarSalmo() {
+    const s = DIARIO.getSalmoDoDia();
+    if (!s) return;
+    document.getElementById('salmo-preview-ref').textContent = s.ref;
+    const trecho = s.texto.length > 96 ? s.texto.slice(0, 93).trim() + '…' : s.texto;
+    document.getElementById('salmo-preview-texto').textContent = `“${trecho}”`;
+  })();
+
+  if (location.hash === '#mensagem' || location.hash === '#salmo') {
+    setTimeout(abrirSalmoDoDia, 280);
+  }
+
+  (function pintarProgresso() {
+    const r = PROGRESSO.resumo();
+    const cta = document.getElementById('progress-cta');
+    const label = document.getElementById('progress-cta-label');
+    const text = document.getElementById('progress-text');
+    document.getElementById('progress-pct').textContent = r.pct + '%';
+
+    if (r.concluidos === 0) {
+      text.textContent = 'Comece pela Introdução e prepare sua primeira madrugada.';
+      cta.href = 'dia.html?dia=0#dia=0';
+      label.textContent = 'Começar agora';
+    } else if (r.concluidos >= 7) {
+      text.textContent = 'Você concluiu os 7 Améns. Pode revisitar quando quiser.';
+      cta.href = 'novena.html';
+      label.textContent = 'Revisar jornada';
+    } else {
+      text.textContent = r.proximo
+        ? `Você está no Dia ${r.proximo}. Continue sem pressa.`
+        : 'Continue sua sequência com constância.';
+      cta.href = r.proximo ? `dia.html?dia=${r.proximo}#dia=${r.proximo}` : 'novena.html';
+      label.textContent = r.proximo ? `Abrir Dia ${r.proximo}` : 'Abrir jornada';
+    }
+  })();
+</script>
+<script src="js/app.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/onboarding.js"></script>
+<script src="js/support.js" defer></script>
+</body>
+</html>

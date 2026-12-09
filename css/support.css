@@ -1,0 +1,47 @@
+.support-card{margin:4px 0 24px;padding:22px;background:var(--painel);border:1px solid var(--painel-borda);border-radius:22px;color:#fff5df;box-shadow:0 10px 24px #32231812}
+.support-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.support-card-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#f0ce7c1c;color:#f0ce7c;flex-shrink:0}
+.support-card h2{font-size:19px;line-height:1.3;margin:0;font-weight:800}
+.support-card p{font-size:14px;line-height:1.65;margin:0 0 16px;color:#e6d8c4}
+.support-card button{font:800 14px 'Manrope',sans-serif;color:#322318;background:#efd083;border:0;border-radius:12px;min-height:46px;padding:12px 18px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:space-between}
+.support-card button:hover{background:#f4daa1}
+.support-fab{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:max(16px,calc((100vw - 480px)/2 + 16px));z-index:35;display:flex;align-items:center;gap:8px;border:1px solid #15803d;border-radius:999px;background:#168a46;color:#fff;box-shadow:0 8px 22px #16653440;font:800 13px 'Manrope',sans-serif;min-height:48px;padding:12px 17px;cursor:pointer}
+.support-fab:hover{background:#12753b}
+.support-fab svg{width:20px;height:20px}
+.support-dialog{padding:0;border:1px solid #ddcbb4;border-radius:24px;width:min(460px,calc(100vw - 24px));height:min(730px,calc(100dvh - 24px));max-width:none;max-height:none;overflow:hidden;background:#fffaf1;color:#30271e;box-shadow:0 20px 70px #32231840}
+.support-dialog::backdrop{background:#21191290;backdrop-filter:blur(3px)}
+.support-dialog-inner{height:100%;display:flex;flex-direction:column}
+.support-chat-header{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:19px 20px;background:#3c2b20;color:#fff3dc;flex-shrink:0}
+.support-chat-header h2{margin:0;font-size:18px;line-height:1.4;font-weight:800}
+.support-chat-header p{margin:4px 0 0;font-size:12px;color:#deccb0}
+.support-close{display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:1px solid #baa07d66;border-radius:12px;background:transparent;color:#fff3dc;font-size:24px;cursor:pointer}
+.support-messages{flex:1;min-height:0;overflow-y:auto;padding:20px 18px 12px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.support-message{max-width:93%;padding:13px 15px;border-radius:16px;background:#f0e8da;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65}
+.support-message p{margin:0}
+.support-message-user{background:#5b4532;color:#fff5e5;align-self:flex-end;border-bottom-right-radius:5px}
+.support-message-bot{border-bottom-left-radius:5px}
+.support-message a{display:block;margin-top:9px;font-size:13px;font-weight:800;color:#6c4512;text-decoration:underline;overflow-wrap:anywhere}
+.support-quick{display:flex;flex-wrap:wrap;gap:8px;padding:4px 18px 12px;flex-shrink:0}
+.support-quick[hidden]{display:none}
+.support-quick button{background:#fffaf1;color:#664820;font:700 12px 'Manrope',sans-serif;border:1px solid #d8c5a7;min-height:40px;border-radius:999px;padding:8px 12px;cursor:pointer}
+.support-footer{padding:13px 15px max(14px,env(safe-area-inset-bottom));border-top:1px solid #e6dac9;background:#fffaf1;flex-shrink:0}
+.support-compose{display:flex;gap:8px;align-items:flex-end}
+.support-compose textarea{flex:1;min-width:0;resize:none;border:1px solid #d9c6aa;background:#fffdf8;border-radius:12px;padding:12px;font:14px 'Manrope',sans-serif;line-height:1.4;color:#30271e;min-height:46px;max-height:90px}
+.support-send{display:grid;place-items:center;border:0;border-radius:12px;background:#3c2b20;color:#fff3dc;width:46px;min-width:46px;height:46px;cursor:pointer}
+.support-send svg{width:21px;height:21px}
+.support-status{font-size:11px;min-height:16px;margin:5px 0 0;color:#746249}
+.support-refund{margin:0 18px 12px;padding:15px;background:#f3ecdf;border:1px solid #ddc9a7;border-radius:16px;flex-shrink:0;max-height:45%;overflow-y:auto}
+.support-refund-toggle{margin:0 18px 12px;align-self:flex-start;background:transparent;border:0;padding:5px 0;color:#745020;font:700 12px 'Manrope',sans-serif;text-decoration:underline;cursor:pointer}
+.support-refund-toggle[hidden]{display:none}
+.support-refund[hidden]{display:none}
+.support-refund h3{margin:0 0 11px;font-size:14px}
+.support-refund label{display:block;font-size:12px;font-weight:700;margin:9px 0 5px}
+.support-refund input{display:block;min-width:0;width:100%;border:1px solid #d5c1a2;border-radius:9px;padding:10px;background:#fffcf7;font:14px 'Manrope',sans-serif;color:#30271e}
+.support-refund-extra{display:flex;gap:10px}
+.support-refund-extra>div{flex:1;min-width:0}
+.support-refund p{font-size:11px;color:#746249;line-height:1.5;margin:10px 0}
+.support-refund button{width:100%;min-height:42px;border:0;border-radius:10px;background:#3c2b20;color:#fff3dc;font:800 13px 'Manrope',sans-serif;cursor:pointer;padding:10px}
+.support-dialog button:disabled{opacity:.55;cursor:wait}
+.support-dialog :focus-visible,.support-fab:focus-visible,.support-card button:focus-visible{outline:3px solid #be8832;outline-offset:3px}
+@media(max-height:650px){.support-chat-header{padding:10px 16px}.support-messages{padding-top:12px}.support-refund{max-height:40%}.support-refund-extra{display:none}.support-quick{padding-bottom:8px}}
+@media(prefers-reduced-motion:no-preference){.support-fab,.support-card button{transition:background .15s,box-shadow .15s}}

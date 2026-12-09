@@ -1,0 +1,128 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Cântico Angelical: jornada de 7 dias com áudios guiados para cada etapa.">
+<meta name="theme-color" content="#f7f1e8">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Cântico Angelical</title>
+<link rel="stylesheet" href="assets/fonts/manrope.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/support.css">
+<link rel="stylesheet" href="css/app-shell.css">
+<link rel="stylesheet" href="assets/fonts/literata.css">
+<link rel="stylesheet" href="css/premium.css">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
+<link rel="apple-touch-icon" href="assets/images/icon-180.png">
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <button class="back-btn" onclick="history.length > 1 ? history.back() : location.href='index.html'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      <span>Voltar</span>
+    </button>
+    <div class="avatar"><img src="assets/images/icon-96.png" alt="7 Améns da Madrugada" width="44" height="44"></div>
+  </div>
+
+  <div class="content">
+
+    <div class="section-heading">
+      <div class="bar"></div>
+      <div class="heading-block">
+        <h1 class="title title-md">Cântico Angelical</h1>
+        <p class="subtext">Sua jornada de 7 dias. Toque em um dia para abrir.</p>
+      </div>
+    </div>
+
+    <div id="cantico-lista" style="display:flex;flex-direction:column;gap:20px;"></div>
+
+  </div>
+</div>
+
+
+<script src="js/cantico.js"></script>
+<script src="js/trava.js"></script>
+<script>
+  const OVERLAY = "linear-gradient(to top, oklch(0.06 0.01 40 / 0.35) 0%, transparent 45%)";
+
+  const lockIcon = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--card-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const playIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="var(--dark-on-accent)"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>';
+
+  const lista = document.getElementById('cantico-lista');
+
+  const destinos = [];
+  let html = '';
+
+  for (let i = 0; i <= 7; i++) {
+    const dia = CANTICO[i];
+    const travado = false;
+    destinos[i] = `cantico-dia.html?dia=${i}`;
+
+    const vazio = !dia.audioUrl && !dia.oracao;
+
+    html += `
+      <a ${travado ? '' : `href="${destinos[i]}"`} class="card${travado ? ' locked' : ''}" style="${vazio ? 'display:none;' : ''}height:320px;background-image:${OVERLAY}, url(${dia.imagem});">
+        <div class="num-badge">${dia.numero}</div>
+        ${travado ? '<div class="pill-badge">Indisponível</div>' : ''}
+        <div class="play-btn">${travado ? lockIcon : playIcon}</div>
+        <div class="card-body">
+          <h3 class="card-title">${dia.titulo}</h3>
+          <p class="card-sub">${dia.subtitulo}</p>
+        </div>
+      </a>
+    `;
+  }
+
+  lista.innerHTML = html;
+  const cartoes = [...lista.children];
+
+  let aplicadoCom = null;
+
+  function desenharDiasDoCantico(trava) {
+    const liberados = trava ? trava.liberados : 7;
+
+    if (aplicadoCom === liberados) return;
+    aplicadoCom = liberados;
+
+    for (let i = 0; i <= 7; i++) {
+      const cartao = cartoes[i];
+      if (!cartao) continue;
+
+      const aindaNaoAbriu = i > liberados;
+      const travado = false;
+
+      cartao.classList.toggle('locked', travado);
+
+      if (travado) cartao.removeAttribute('href');
+      else cartao.setAttribute('href', destinos[i]);
+
+      const texto = aindaNaoAbriu && window.TRAVA ? window.TRAVA.selo(i, trava) : 'Indisponível';
+      let selo = cartao.querySelector('.pill-badge');
+      if (travado) {
+        if (!selo) {
+          selo = document.createElement('div');
+          selo.className = 'pill-badge';
+          cartao.querySelector('.num-badge').after(selo);
+        }
+        selo.textContent = texto;
+      } else if (selo) {
+        selo.remove();
+      }
+
+      cartao.querySelector('.play-btn').innerHTML = travado ? lockIcon : playIcon;
+    }
+  }
+
+  window.desenharDiasDoCantico = desenharDiasDoCantico;
+</script>
+<script src="js/app.js"></script>
+
+
+<script src="js/nav.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/support.js" defer></script>
+</body>
+</html>

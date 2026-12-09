@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3c2b20">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Admin · Notificações</title>
+<link rel="stylesheet" href="assets/fonts/manrope.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/support.css">
+<link rel="stylesheet" href="css/app-shell.css">
+<link rel="stylesheet" href="assets/fonts/literata.css">
+<link rel="stylesheet" href="css/premium.css">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
+<style>
+.admin-gate,.admin-panel{display:flex;flex-direction:column;gap:14px}
+.admin-card{padding:18px;border-radius:18px;background:var(--painel);color:var(--card-ink);border:1px solid var(--painel-borda);display:flex;flex-direction:column;gap:12px}
+.admin-card h2{margin:0;font-size:17px}
+.admin-card p,.admin-meta{margin:0;font-size:13px;color:var(--painel-suave);line-height:1.5}
+.admin-card label{font-size:12px;font-weight:700;color:var(--painel-suave)}
+.admin-card input,.admin-card select,.admin-card textarea{
+  width:100%;border-radius:12px;border:1px solid var(--painel-borda);background:oklch(0.22 0.02 50);
+  color:var(--card-ink);padding:12px;font:14px Manrope,sans-serif;box-sizing:border-box
+}
+.admin-card textarea{min-height:90px;resize:vertical}
+.admin-card button,.admin-actions button{
+  height:46px;border:0;border-radius:12px;background:var(--accent);color:var(--dark-on-accent);
+  font:800 14px Manrope,sans-serif;cursor:pointer
+}
+.admin-actions{display:grid;gap:8px}
+.admin-actions .ghost{background:transparent;border:1px solid var(--painel-borda);color:var(--card-ink)}
+.admin-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.admin-item{padding:10px 12px;border-radius:12px;background:oklch(0.22 0.02 50);cursor:pointer;border:1px solid transparent}
+.admin-item.is-on{border-color:var(--accent)}
+.admin-item strong{display:block;font-size:13px}
+.admin-item span{font-size:12px;color:var(--painel-suave)}
+.admin-status{min-height:18px;font-size:12px;color:var(--accent)}
+.admin-gate input{height:48px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <button class="back-btn" type="button" onclick="location.href='mais.html'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+      <span>Voltar</span>
+    </button>
+    <div class="avatar"><img src="assets/images/icon-96.png" alt="" width="44" height="44"></div>
+  </div>
+
+  <main class="content">
+    <div class="heading-block">
+      <h1 class="title title-md">Painel admin</h1>
+      <p class="subtext">Teste avisos, escolha salmo/mensagem do banco atual e agende lembretes neste aparelho.</p>
+    </div>
+
+    <section class="admin-gate" id="gate">
+      <div class="admin-card">
+        <h2>Acesso</h2>
+        <p>Senha do painel (local neste celular).</p>
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" placeholder="Digite a senha">
+        <button type="button" id="entrar">Entrar</button>
+        <p class="admin-status" id="gate-status"></p>
+      </div>
+    </section>
+
+    <section class="admin-panel" id="painel" hidden>
+      <div class="admin-card">
+        <h2>Banco atual</h2>
+        <p class="admin-meta" id="banco-resumo">Carregando…</p>
+        <p class="admin-meta" id="hoje-resumo"></p>
+      </div>
+
+      <div class="admin-card">
+        <h2>Notificação de teste</h2>
+        <p>Envia um aviso imediato neste celular (precisa de permissão).</p>
+        <div class="admin-actions">
+          <button type="button" id="btn-perm">Ativar permissão</button>
+          <button type="button" class="ghost" id="btn-teste">Enviar teste</button>
+          <button type="button" class="ghost" id="btn-salmo-agora">Salmo do dia agora</button>
+          <button type="button" class="ghost" id="btn-msg-agora">Mensagem do dia agora</button>
+        </div>
+        <p class="admin-status" id="status"></p>
+      </div>
+
+      <div class="admin-card">
+        <h2>Lembrete automático</h2>
+        <p>Dispara no horário escolhido enquanto o app/PWA estiver aberto neste aparelho.</p>
+        <label for="hora">Horário</label>
+        <input id="hora" type="time" value="06:00">
+        <label for="tipo">Conteúdo</label>
+        <select id="tipo">
+          <option value="salmo">Salmo do dia (só Salmos do banco)</option>
+          <option value="mensagem">Mensagem do dia (banco completo)</option>
+          <option value="lembrete">Só lembrete de oração</option>
+        </select>
+        <div class="admin-actions">
+          <button type="button" id="btn-salvar-lembrete">Salvar lembrete</button>
+          <button type="button" class="ghost" id="btn-desligar">Desligar</button>
+        </div>
+        <p class="admin-status" id="lembrete-status"></p>
+      </div>
+
+      <div class="admin-card">
+        <h2>Escolher e enviar do banco</h2>
+        <p>Toque em um item abaixo e envie como notificação de teste.</p>
+        <label for="filtro">Mostrar</label>
+        <select id="filtro">
+          <option value="salmos">Só Salmos</option>
+          <option value="todas">Todas as mensagens</option>
+        </select>
+        <div class="admin-list" id="lista"></div>
+        <label for="titulo">Título</label>
+        <input id="titulo" maxlength="80" placeholder="Título da notificação">
+        <label for="corpo">Texto</label>
+        <textarea id="corpo" maxlength="240" placeholder="Texto curto da notificação"></textarea>
+        <button type="button" id="btn-enviar-escolhida">Enviar selecionada</button>
+      </div>
+
+      <div class="admin-card">
+        <h2>Aviso customizado</h2>
+        <label for="custom-titulo">Título</label>
+        <input id="custom-titulo" maxlength="80" value="7 Améns da Madrugada">
+        <label for="custom-corpo">Mensagem</label>
+        <textarea id="custom-corpo" maxlength="240" placeholder="Escreva o aviso…"></textarea>
+        <button type="button" id="btn-custom">Enviar aviso</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="js/mensagens.js"></script>
+<script src="js/notificacoes.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/pwa.js"></script>
+<script>
+  const SENHA = 'amens2026';
+  const gate = document.getElementById('gate');
+  const painel = document.getElementById('painel');
+  const status = document.getElementById('status');
+  let selecionada = null;
+
+  if (sessionStorage.getItem('amens-admin') === '1') {
+    gate.hidden = true;
+    painel.hidden = false;
+    boot();
+  }
+
+  document.getElementById('entrar').addEventListener('click', () => {
+    const ok = document.getElementById('senha').value === SENHA;
+    document.getElementById('gate-status').textContent = ok ? '' : 'Senha incorreta.';
+    if (!ok) return;
+    sessionStorage.setItem('amens-admin', '1');
+    gate.hidden = true;
+    painel.hidden = false;
+    boot();
+  });
+
+  function setStatus(t) { status.textContent = t; }
+
+  function boot() {
+    const info = DIARIO.listarParaAdmin();
+    document.getElementById('banco-resumo').textContent =
+      `${info.total} mensagens no banco · ${info.salmos} Salmos · ${info.gerais} outras passagens`;
+
+    const salmo = DIARIO.getSalmoDoDia();
+    const msg = DIARIO.getMensagemDoDia();
+    document.getElementById('hoje-resumo').textContent =
+      `Hoje → Salmo: ${salmo.ref} · Mensagem: ${msg.ref}`;
+
+    const cfg = NOTIF.lerCfg();
+    if (cfg.hora) document.getElementById('hora').value = cfg.hora;
+    if (cfg.tipo) document.getElementById('tipo').value = cfg.tipo;
+    document.getElementById('lembrete-status').textContent = cfg.ativo
+      ? `Ativo às ${cfg.hora} (${cfg.tipo}).`
+      : 'Lembrete desligado.';
+
+    renderLista();
+  }
+
+  function renderLista() {
+    const filtro = document.getElementById('filtro').value;
+    const info = DIARIO.listarParaAdmin();
+    const itens = filtro === 'salmos' ? info.salmosLista : info.mensagens;
+    const box = document.getElementById('lista');
+    box.innerHTML = itens.map((m, i) => `
+      <button type="button" class="admin-item" data-i="${i}" data-filtro="${filtro}">
+        <strong>${m.ref}</strong>
+        <span>${m.texto.slice(0, 90)}${m.texto.length > 90 ? '…' : ''}</span>
+      </button>
+    `).join('');
+
+    box.querySelectorAll('.admin-item').forEach((el) => {
+      el.addEventListener('click', () => {
+        box.querySelectorAll('.admin-item').forEach((x) => x.classList.remove('is-on'));
+        el.classList.add('is-on');
+        const list = el.dataset.filtro === 'salmos' ? info.salmosLista : info.mensagens;
+        selecionada = list[Number(el.dataset.i)];
+        document.getElementById('titulo').value = selecionada.ref;
+        document.getElementById('corpo').value = selecionada.texto;
+      });
+    });
+  }
+
+  document.getElementById('filtro').addEventListener('change', renderLista);
+
+  document.getElementById('btn-perm').addEventListener('click', async () => {
+    const p = await NOTIF.pedirPermissao();
+    setStatus(p === 'granted' ? 'Permissão concedida.' : 'Permissão: ' + p);
+  });
+  document.getElementById('btn-teste').addEventListener('click', async () => {
+    const r = await NOTIF.notificarTeste();
+    setStatus(r.ok ? 'Teste enviado.' : 'Ative a permissão antes.');
+  });
+  document.getElementById('btn-salmo-agora').addEventListener('click', async () => {
+    const r = await NOTIF.notificarSalmo();
+    setStatus(r.ok ? 'Salmo do dia notificado.' : 'Falha ao notificar.');
+  });
+  document.getElementById('btn-msg-agora').addEventListener('click', async () => {
+    const r = await NOTIF.notificarMensagem();
+    setStatus(r.ok ? 'Mensagem do dia notificada.' : 'Falha ao notificar.');
+  });
+  document.getElementById('btn-enviar-escolhida').addEventListener('click', async () => {
+    const titulo = document.getElementById('titulo').value.trim();
+    const corpo = document.getElementById('corpo').value.trim();
+    if (!titulo || !corpo) return setStatus('Escolha um item da lista.');
+    const r = await NOTIF.notificarCustom(titulo, corpo);
+    setStatus(r.ok ? 'Enviada.' : 'Ative a permissão antes.');
+  });
+  document.getElementById('btn-custom').addEventListener('click', async () => {
+    const r = await NOTIF.notificarCustom(
+      document.getElementById('custom-titulo').value.trim(),
+      document.getElementById('custom-corpo').value.trim()
+    );
+    setStatus(r.ok ? 'Aviso enviado.' : 'Ative a permissão antes.');
+  });
+  document.getElementById('btn-salvar-lembrete').addEventListener('click', async () => {
+    const p = await NOTIF.pedirPermissao();
+    if (p !== 'granted') {
+      document.getElementById('lembrete-status').textContent = 'Permissão necessária.';
+      return;
+    }
+    const hora = document.getElementById('hora').value || '06:00';
+    const tipo = document.getElementById('tipo').value;
+    NOTIF.salvarCfg({ ativo: true, hora, tipo, em: Date.now() });
+    document.getElementById('lembrete-status').textContent = `Ativo às ${hora} (${tipo}).`;
+  });
+  document.getElementById('btn-desligar').addEventListener('click', () => {
+    const cfg = NOTIF.lerCfg();
+    NOTIF.salvarCfg({ ...cfg, ativo: false });
+    document.getElementById('lembrete-status').textContent = 'Lembrete desligado.';
+  });
+</script>
+</body>
+</html>

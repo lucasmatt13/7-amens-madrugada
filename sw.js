@@ -1,0 +1,120 @@
+/* Service Worker — 7 Améns da Madrugada */
+const VERSION = 'amens-v5';
+const SHELL = [
+  './',
+  './index.html',
+  './novena.html',
+  './guia.html',
+  './mais.html',
+  './tutorial.html',
+  './admin.html',
+  './arcanjos.html',
+  './cantico.html',
+  './manifest.webmanifest',
+  './css/styles.css',
+  './css/support.css',
+  './css/app-shell.css',
+  './css/premium.css',
+  './assets/fonts/manrope.css',
+  './assets/fonts/literata.css',
+  './assets/fonts/literata-600.woff2',
+  './assets/fonts/literata-700.woff2',
+  './js/app.js',
+  './js/pwa.js',
+  './js/nav.js',
+  './js/progresso.js',
+  './js/mensagens.js',
+  './js/notificacoes.js',
+  './js/onboarding.js',
+  './js/support.js',
+  './js/dias.js',
+  './js/materiais.js',
+  './js/trava.js',
+  './js/tocador.js',
+  './js/player.js',
+  './js/arcanjos.js',
+  './js/cantico.js',
+  './assets/images/icon-192.png',
+  './assets/images/icon-512.png',
+  './assets/images/icon-96.png',
+  './assets/images/icon-180.png',
+  './assets/images/home/7-oracoes.jpg',
+  './assets/images/home/arcanjos.jpg',
+  './assets/images/home/cantico.jpg'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Mídia grande: network-first, sem poluir o cache do shell
+  if (/\.(mp4|mp3|pdf)(\?|$)/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(req).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // App shell: cache-first com atualização em segundo plano
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const network = fetch(req).then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(VERSION).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => cached);
+
+      return cached || network;
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || './index.html';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ('focus' in client) {
+          client.navigate(target);
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target);
+    })
+  );
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'notify' && data.titulo) {
+    event.waitUntil(
+      self.registration.showNotification(data.titulo, {
+        body: data.corpo || '',
+        icon: './assets/images/icon-192.png',
+        badge: './assets/images/icon-96.png',
+        tag: data.tag || 'amens-msg',
+        data: { url: data.url || './index.html' }
+      })
+    );
+  }
+});

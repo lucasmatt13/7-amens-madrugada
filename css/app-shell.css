@@ -1,0 +1,305 @@
+/* App shell premium — tabbar, progresso, install */
+
+:root {
+  --tabbar-h: 64px;
+  --brand-deep: #3c2b20;
+}
+
+.has-tabbar body {
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
+}
+
+.has-tabbar .support-fab {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 18px);
+}
+
+.has-tabbar .back-to-top {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 78px);
+}
+
+.app-tabbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: min(480px, 100%);
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: oklch(0.98 0.01 80 / 0.92);
+  border-top: 1px solid var(--hairline);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 40;
+  box-shadow: 0 -8px 28px oklch(0.25 0.02 50 / 0.08);
+}
+
+.app-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  border-radius: 14px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.app-tab:hover { color: var(--ink); }
+.app-tab.is-active {
+  color: var(--brand-deep);
+  background: oklch(0.72 0.14 85 / 0.18);
+}
+.app-tab-icon { display: grid; place-items: center; }
+.app-tab:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* Progresso na home */
+.progress-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 18px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, oklch(0.34 0.04 55), oklch(0.26 0.03 50));
+  border: 1px solid var(--painel-borda);
+  color: var(--card-ink);
+  box-shadow: 0 14px 32px -18px oklch(0.2 0.03 50 / 0.55);
+}
+
+.progress-ring {
+  --pct: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, oklch(0.28 0.03 50) 58%, transparent 59%),
+    conic-gradient(var(--accent) calc(var(--pct) * 1%), oklch(0.45 0.02 60 / 0.35) 0);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.progress-ring strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--card-ink);
+}
+
+.progress-copy h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.progress-copy p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--painel-suave);
+}
+
+.progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.progress-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: oklch(0.72 0.14 85 / 0.18);
+  color: oklch(0.90 0.08 85);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.progress-chip:hover { color: #fff; }
+
+/* Install banner */
+.install-banner {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px);
+  width: min(440px, calc(100% - 24px));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  border-radius: 18px;
+  background: var(--brand-deep);
+  color: #fff3dc;
+  box-shadow: 0 16px 40px oklch(0.2 0.03 50 / 0.35);
+}
+
+.install-banner[hidden] { display: none !important; }
+
+.install-banner-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.install-banner-copy strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.install-banner-copy span {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #deccb0;
+}
+
+.install-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.install-banner-btn {
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--dark-on-accent);
+  font: 800 13px 'Manrope', sans-serif;
+  cursor: pointer;
+}
+
+.install-banner-dismiss {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #deccb0;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* Página Mais */
+.mais-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mais-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px;
+  border-radius: 18px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.mais-item:hover { color: var(--ink); border-color: var(--hairline); }
+
+.mais-item-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: oklch(0.72 0.14 85 / 0.2);
+  color: var(--accent-strong);
+  flex: 0 0 auto;
+}
+
+.mais-item h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.mais-item p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.mais-item-chevron {
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+
+.lembrete-card {
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--painel);
+  color: var(--card-ink);
+  border: 1px solid var(--painel-borda);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lembrete-card label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--painel-suave);
+}
+
+.lembrete-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.lembrete-row input[type="time"] {
+  flex: 1;
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--painel-borda);
+  background: oklch(0.22 0.02 50);
+  color: var(--card-ink);
+  padding: 0 12px;
+  font: 700 15px 'Manrope', sans-serif;
+}
+
+.lembrete-card button {
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--dark-on-accent);
+  font: 800 14px 'Manrope', sans-serif;
+  cursor: pointer;
+}
+
+.lembrete-status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--painel-suave);
+}
+
+.is-standalone .install-banner { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-tab { transition: none; }
+}

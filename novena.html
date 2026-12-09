@@ -1,0 +1,160 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="7 Orações Sagradas da madrugada: introdução, vídeos guiados e material complementar.">
+<meta name="theme-color" content="#f7f1e8">
+<link rel="manifest" href="manifest.webmanifest">
+<title>7 Orações Sagradas</title>
+<link rel="stylesheet" href="assets/fonts/manrope.css">
+<link rel="stylesheet" href="assets/fonts/literata.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/support.css">
+<link rel="stylesheet" href="css/app-shell.css">
+<link rel="stylesheet" href="css/premium.css">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
+<link rel="apple-touch-icon" href="assets/images/icon-180.png">
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <button class="back-btn" onclick="history.length > 1 ? history.back() : location.href='index.html'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      <span>Voltar</span>
+    </button>
+    <div class="avatar"><img src="assets/images/icon-96.png" alt="7 Améns da Madrugada" width="44" height="44"></div>
+  </div>
+
+  <div class="content">
+
+    <div class="section-heading">
+      <div class="bar"></div>
+      <div class="heading-block">
+        <h1 class="title title-md">7 Orações Sagradas</h1>
+        <p class="subtext">Toque em um dia para abrir a oração completa.</p>
+      </div>
+    </div>
+
+    <div id="dias-list" class="dias-compactos"></div>
+
+    <h2 class="section-label">Material Complementar</h2>
+    <div class="material-grid">
+      <a class="material-row" href="guia.html">
+        <span class="material-row-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+        </span>
+        <div>
+          <h3>Guia Rápido</h3>
+          <p>As regras da jornada, antes de começar</p>
+        </div>
+      </a>
+      <a class="material-row" href="dia.html?material=pai-nosso#material=pai-nosso">
+        <span class="material-row-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="20"/><line x1="6" y1="9" x2="18" y2="9"/></svg>
+        </span>
+        <div>
+          <h3>Pai Nosso Avulso</h3>
+          <p>A oração completa, pra acessar quando quiser</p>
+        </div>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-scrim" id="confirm-modal">
+  <div class="modal-card">
+    <div class="modal-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.2 2.2L15.5 9.5"/></svg>
+    </div>
+    <div class="modal-heading">
+      <h3>Antes de continuar, confirme:</h3>
+    </div>
+    <div class="modal-checklist">
+      <div class="item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.2 2.2L15.5 9.5"/></svg>
+        <p>Você já assistiu o vídeo anterior?</p>
+      </div>
+      <div class="item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.2 2.2L15.5 9.5"/></svg>
+        <p>Está fazendo na hora correta?</p>
+      </div>
+      <div class="item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.2 2.2L15.5 9.5"/></svg>
+        <p>Está respeitando todas as instruções?</p>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" id="confirm-yes" type="button">Sim, está tudo certo</button>
+      <button class="modal-btn secondary" id="confirm-no" type="button">Ainda tenho dúvidas de como fazer</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/dias.js"></script>
+<script src="js/trava.js"></script>
+<script src="js/progresso.js"></script>
+<script>
+  const list = document.getElementById('dias-list');
+  const destinos = [];
+  const feitos = (window.PROGRESSO && PROGRESSO.diasFeitos()) || [];
+  const feitoSet = new Set(feitos);
+  const dataProg = (window.PROGRESSO && PROGRESSO.ler()) || {};
+  const introFeita = !!(dataProg.dias && dataProg.dias['0']);
+  let proximo = null;
+  if (window.PROGRESSO) {
+    const r = PROGRESSO.resumo();
+    proximo = r.proximo;
+  }
+  // Se ainda não fez a intro, o próximo passo visual é o dia 0
+  const destaque = !introFeita && feitos.length === 0 ? 0 : proximo;
+
+  let html = '';
+  for (let i = 0; i <= 7; i++) {
+    const dia = DIAS[i];
+    const href = `dia.html?dia=${i}#dia=${i}`;
+    destinos[i] = href;
+    const needsConfirm = !!dia.confirmaAntes;
+    const feito = i === 0 ? introFeita : feitoSet.has(i);
+    const hoje = destaque === i;
+    const meta = feito ? 'Feito ✓' : (hoje ? 'Agora' : (i === 0 ? 'Intro' : `Dia ${i}`));
+    const classes = ['dia-row'];
+    if (feito) classes.push('is-feito');
+    if (hoje && !feito) classes.push('is-hoje');
+
+    html += `
+      <a href="${href}" ${needsConfirm ? 'data-confirm="true"' : ''} class="${classes.join(' ')}" data-dia="${i}">
+        <span class="dia-row-num">${dia.numero}</span>
+        <span class="dia-row-copy">
+          <h3 class="dia-row-title">${dia.titulo}</h3>
+          <p class="dia-row-sub">${dia.subtitulo}</p>
+        </span>
+        <span class="dia-row-meta">${meta}</span>
+      </a>
+    `;
+  }
+  list.innerHTML = html;
+  const cartoes = [...list.children];
+
+  let aplicadoCom = null;
+  function desenharDias(trava) {
+    const liberados = trava ? trava.liberados : 7;
+    if (aplicadoCom === liberados) return;
+    aplicadoCom = liberados;
+    for (let i = 0; i <= 7; i++) {
+      const cartao = cartoes[i];
+      if (!cartao) continue;
+      cartao.classList.remove('locked');
+      cartao.setAttribute('href', destinos[i]);
+    }
+  }
+  window.desenharDias = desenharDias;
+</script>
+<script src="js/app.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/support.js" defer></script>
+</body>
+</html>

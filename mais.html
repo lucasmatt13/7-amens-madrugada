@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Configurações e atalhos do app 7 Améns da Madrugada.">
+<meta name="theme-color" content="#3c2b20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="7 Améns">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mais — 7 Améns da Madrugada</title>
+<link rel="stylesheet" href="assets/fonts/manrope.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/support.css">
+<link rel="stylesheet" href="css/app-shell.css">
+<link rel="stylesheet" href="assets/fonts/literata.css">
+<link rel="stylesheet" href="css/premium.css">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
+<link rel="apple-touch-icon" href="assets/images/icon-180.png">
+</head>
+<body>
+<div class="app">
+  <header class="header header-home">
+    <div class="brand-mark">
+      <div class="avatar"><img src="assets/images/icon-96.png" alt="" width="44" height="44"></div>
+      <div class="brand-copy">
+        <p class="brand-name">Mais</p>
+        <p class="brand-tag">Atalhos e preferências</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="lembrete-card" aria-labelledby="lembrete-title">
+      <h2 id="lembrete-title" class="title" style="font-size:18px;color:var(--card-ink);">Lembrete da madrugada</h2>
+      <p class="subtext" style="color:var(--painel-suave);">Receba um aviso no horário que você escolheu para rezar.</p>
+      <label for="lembrete-hora">Horário</label>
+      <div class="lembrete-row">
+        <input id="lembrete-hora" type="time" value="04:30">
+      </div>
+      <button type="button" id="lembrete-salvar">Ativar lembrete</button>
+      <p class="lembrete-status" id="lembrete-status" role="status"></p>
+    </section>
+
+    <div class="heading-block" style="margin-top:8px;">
+      <h2 class="title" style="font-size:20px;">Atalhos</h2>
+    </div>
+
+    <div class="mais-lista">
+      <a class="mais-item" href="tutorial.html">
+        <span class="mais-item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></svg></span>
+        <div>
+          <h3>Como instalar o app</h3>
+          <p>Tutorial iPhone, Android e notificações</p>
+        </div>
+        <span class="mais-item-chevron" aria-hidden="true">›</span>
+      </a>
+
+      <a class="mais-item" href="guia.html">
+        <span class="mais-item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        <div>
+          <h3>Guia Rápido</h3>
+          <p>Regras e preparação da jornada</p>
+        </div>
+        <span class="mais-item-chevron" aria-hidden="true">›</span>
+      </a>
+
+      <a class="mais-item" href="cantico.html">
+        <span class="mais-item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+        <div>
+          <h3>Cântico Angelical</h3>
+          <p>Áudios dos 7 dias</p>
+        </div>
+        <span class="mais-item-chevron" aria-hidden="true">›</span>
+      </a>
+
+      <a class="mais-item" href="arcanjos.html">
+        <span class="mais-item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 14.5 9H21l-5 3.8L18 19l-6-4-6 4 2-6.2L3 9h6.5L12 3Z"/></svg></span>
+        <div>
+          <h3>Quatro Arcanjos</h3>
+          <p>12 orações de proteção e sabedoria</p>
+        </div>
+        <span class="mais-item-chevron" aria-hidden="true">›</span>
+      </a>
+
+      <button class="mais-item" type="button" id="btn-salmo" style="width:100%;cursor:pointer;font:inherit;text-align:left;border:0;">
+        <span class="mais-item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <div>
+          <h3>Salmo do Dia</h3>
+          <p>Uma palavra das Escrituras para agora</p>
+        </div>
+        <span class="mais-item-chevron" aria-hidden="true">›</span>
+      </button>
+
+      <button class="mais-item" type="button" id="btn-mensagem" style="width:100%;cursor:pointer;font:inherit;text-align:left;border:0;">
+        <span class="mais-item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+        <div>
+          <h3>Mensagem do Dia</h3>
+          <p>Uma palavra breve para agora</p>
+        </div>
+        <span class="mais-item-chevron" aria-hidden="true">›</span>
+      </button>
+
+      <button class="mais-item" type="button" id="btn-instalar" style="width:100%;cursor:pointer;font:inherit;text-align:left;border:0;">
+        <span class="mais-item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></svg></span>
+        <div>
+          <h3>Instalar no celular</h3>
+          <p>Use como app na tela inicial</p>
+        </div>
+        <span class="mais-item-chevron" aria-hidden="true">›</span>
+      </button>
+
+      <a class="mais-item" href="admin.html">
+        <span class="mais-item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.2.6.7 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></span>
+        <div>
+          <h3>Painel admin</h3>
+          <p>Testar avisos, salmos e lembretes</p>
+        </div>
+        <span class="mais-item-chevron" aria-hidden="true">›</span>
+      </a>
+
+      <button class="mais-item" type="button" data-open-support style="width:100%;cursor:pointer;font:inherit;text-align:left;border:0;">
+        <span class="mais-item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></span>
+        <div>
+          <h3>Suporte</h3>
+          <p>Dúvidas e reembolso</p>
+        </div>
+        <span class="mais-item-chevron" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </main>
+</div>
+
+<div class="modal-scrim" id="msg-modal" role="dialog" aria-modal="true" aria-labelledby="msg-ref">
+  <div class="modal-card modal-mensagem">
+    <div class="modal-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+    </div>
+    <div class="modal-heading"><h3 id="msg-ref">Referência</h3></div>
+    <p id="msg-texto" class="msg-texto"></p>
+    <p id="msg-reflexao" class="msg-reflexao"></p>
+    <div class="modal-actions">
+      <button class="modal-btn primary" type="button" onclick="document.getElementById('msg-modal').classList.remove('open')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/mensagens.js"></script>
+<script src="js/progresso.js"></script>
+<script src="js/notificacoes.js"></script>
+<script>
+  function abrirMsg(msg) {
+    document.getElementById('msg-ref').textContent = msg.ref;
+    document.getElementById('msg-texto').textContent = '“' + msg.texto + '”';
+    document.getElementById('msg-reflexao').textContent = msg.reflexao;
+    document.getElementById('msg-modal').classList.add('open');
+  }
+
+  document.getElementById('btn-salmo').addEventListener('click', () => {
+    abrirMsg(DIARIO.getSalmoDoDia());
+  });
+
+  document.getElementById('btn-mensagem').addEventListener('click', () => {
+    abrirMsg(DIARIO.getMensagemDoDia());
+  });
+
+  document.getElementById('btn-instalar').addEventListener('click', () => {
+    location.href = 'tutorial.html';
+  });
+
+  const horaInput = document.getElementById('lembrete-hora');
+  const status = document.getElementById('lembrete-status');
+  const cfg = NOTIF.lerCfg();
+  if (cfg.hora) horaInput.value = cfg.hora;
+  if (cfg.ativo) status.textContent = 'Lembrete ativo para ' + cfg.hora + ' (' + (cfg.tipo || 'salmo') + ').';
+
+  document.getElementById('lembrete-salvar').addEventListener('click', async () => {
+    const hora = horaInput.value || '04:30';
+    const p = await NOTIF.pedirPermissao();
+    if (p !== 'granted') {
+      status.textContent = p === 'unsupported'
+        ? 'Este navegador nao suporta notificacoes.'
+        : 'Permissao negada. Veja o tutorial de instalacao.';
+      return;
+    }
+    NOTIF.salvarCfg({ ativo: true, hora, tipo: 'lembrete', em: Date.now() });
+    status.textContent = 'Lembrete salvo para ' + hora + '. Funciona melhor com o app instalado.';
+  });
+</script>
+<script src="js/app.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/support.js" defer></script>
+</body>
+</html>

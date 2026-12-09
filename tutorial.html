@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Como instalar o app 7 Améns no iPhone e Android e ativar notificações.">
+<meta name="theme-color" content="#3c2b20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Como instalar — 7 Améns</title>
+<link rel="stylesheet" href="assets/fonts/manrope.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/support.css">
+<link rel="stylesheet" href="css/app-shell.css">
+<link rel="stylesheet" href="assets/fonts/literata.css">
+<link rel="stylesheet" href="css/premium.css">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
+<link rel="apple-touch-icon" href="assets/images/icon-180.png">
+<style>
+.tutorial-step{padding:18px;border-radius:18px;background:var(--surface-alt);display:flex;flex-direction:column;gap:10px}
+.tutorial-step h3{margin:0;font-size:17px}
+.tutorial-step ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+.tutorial-step li{font-size:14px;line-height:1.55;color:var(--ink);font-weight:500}
+.tutorial-badge{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:oklch(0.72 0.14 85 / 0.2);color:var(--accent-strong);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;width:fit-content}
+.tutorial-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tutorial-tab{height:44px;border:1px solid var(--hairline);border-radius:12px;background:transparent;font:700 14px Manrope,sans-serif;color:var(--ink-muted);cursor:pointer}
+.tutorial-tab.is-active{background:var(--painel);color:var(--card-ink);border-color:var(--painel-borda)}
+.tutorial-panel[hidden]{display:none!important}
+.tutorial-cta{height:50px;border:0;border-radius:14px;background:var(--accent-strong);color:var(--on-accent);font:800 15px Manrope,sans-serif;cursor:pointer}
+.tutorial-status{margin:0;font-size:13px;color:var(--ink-muted);min-height:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <button class="back-btn" type="button" onclick="location.href='mais.html'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      <span>Voltar</span>
+    </button>
+    <div class="avatar"><img src="assets/images/icon-96.png" alt="" width="44" height="44"></div>
+  </div>
+
+  <main class="content">
+    <div class="heading-block">
+      <h1 class="title title-md">Instalar o app</h1>
+      <p class="subtext">Em 1 minuto o 7 Améns fica na tela inicial, como um aplicativo.</p>
+    </div>
+
+    <div class="tutorial-tabs" role="tablist">
+      <button class="tutorial-tab is-active" type="button" data-tab="iphone">iPhone</button>
+      <button class="tutorial-tab" type="button" data-tab="android">Android</button>
+    </div>
+
+    <section class="tutorial-panel" id="panel-iphone">
+      <div class="tutorial-step">
+        <span class="tutorial-badge">Safari · iPhone / iPad</span>
+        <h3>Como instalar no iPhone</h3>
+        <ol>
+          <li>Abra este site no <strong>Safari</strong> (não use Chrome ou Instagram).</li>
+          <li>Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).</li>
+          <li>Role e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+          <li>Confirme em <strong>Adicionar</strong>.</li>
+          <li>Abra o ícone <strong>7 Améns</strong> na tela inicial.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="tutorial-panel" id="panel-android" hidden>
+      <div class="tutorial-step">
+        <span class="tutorial-badge">Chrome · Android</span>
+        <h3>Como instalar no Android</h3>
+        <ol>
+          <li>Abra este site no <strong>Chrome</strong>.</li>
+          <li>Toque nos <strong>3 pontinhos</strong> no canto superior.</li>
+          <li>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+          <li>Confirme a instalação.</li>
+          <li>Abra o ícone <strong>7 Améns</strong> como um app.</li>
+        </ol>
+        <button class="tutorial-cta" type="button" id="btn-instalar-android">Tentar instalar agora</button>
+      </div>
+    </section>
+
+    <div class="tutorial-step">
+      <span class="tutorial-badge">Notificações</span>
+      <h3>Ativar avisos no celular</h3>
+      <ol>
+        <li>Instale o app (passos acima) para melhor funcionamento.</li>
+        <li>Toque em <strong>Permitir notificações</strong> abaixo.</li>
+        <li>No iPhone: Ajustes → Notificações → <strong>7 Améns</strong> → permitir avisos.</li>
+        <li>No Android: aceite o pedido do Chrome/app quando aparecer.</li>
+        <li>Depois, em <strong>Mais</strong>, escolha o horário do lembrete ou do Salmo do dia.</li>
+      </ol>
+      <button class="tutorial-cta" type="button" id="btn-notif">Permitir notificações</button>
+      <p class="tutorial-status" id="notif-status" role="status"></p>
+      <button class="material-btn" type="button" id="btn-teste" style="align-self:stretch;justify-content:center;">Enviar notificação de teste</button>
+    </div>
+
+    <a class="mais-item" href="mais.html">
+      <span class="mais-item-icon" aria-hidden="true">✓</span>
+      <div>
+        <h3>Pronto? Ir para Mais</h3>
+        <p>Configurar lembrete e Salmo do dia</p>
+      </div>
+      <span class="mais-item-chevron">›</span>
+    </a>
+  </main>
+</div>
+
+<script src="js/mensagens.js"></script>
+<script src="js/notificacoes.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/support.js" defer></script>
+<script>
+  const tabs = document.querySelectorAll('.tutorial-tab');
+  const panels = { iphone: document.getElementById('panel-iphone'), android: document.getElementById('panel-android') };
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (isAndroid) {
+    tabs.forEach((t) => t.classList.toggle('is-active', t.dataset.tab === 'android'));
+    panels.iphone.hidden = true;
+    panels.android.hidden = false;
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+      Object.keys(panels).forEach((k) => { panels[k].hidden = k !== tab.dataset.tab; });
+    });
+  });
+
+  const status = document.getElementById('notif-status');
+  document.getElementById('btn-notif').addEventListener('click', async () => {
+    const p = await NOTIF.pedirPermissao();
+    if (p === 'granted') status.textContent = 'Notificações ativadas neste aparelho.';
+    else if (p === 'denied') status.textContent = 'Bloqueado. Libere em Ajustes/Configurações do navegador.';
+    else if (p === 'unsupported') status.textContent = 'Este navegador não suporta notificações.';
+    else status.textContent = 'Permissão: ' + p;
+  });
+
+  document.getElementById('btn-teste').addEventListener('click', async () => {
+    const r = await NOTIF.notificarTeste('Se você viu este aviso, as notificações estão ok.');
+    status.textContent = r.ok ? 'Teste enviado. Veja a barra de notificações.' : 'Ative as notificações antes de testar.';
+  });
+
+  document.getElementById('btn-instalar-android')?.addEventListener('click', () => {
+    sessionStorage.removeItem('amens-install-hide');
+    if (window.PWA) PWA.mostrarBanner();
+    else alert('No Chrome: menu ⋮ → Instalar app / Adicionar à tela inicial.');
+  });
+</script>
+</body>
+</html>
