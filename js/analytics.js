@@ -41,6 +41,13 @@
 
   const INSTALL_MARK = 'amens-install-counted-v1';
 
+  function memberEmail() {
+    try {
+      if (window.ACESSO && window.ACESSO.getEmail) return window.ACESSO.getEmail() || '';
+      return (localStorage.getItem('amens-email-v1') || '').trim().toLowerCase();
+    } catch { return ''; }
+  }
+
   async function ping(visit) {
     // Não rastreia o próprio admin
     if (/admin\.html$/i.test(pageName())) return;
@@ -53,6 +60,7 @@
           page: pageName(),
           ua: navigator.userAgent.slice(0, 160),
           standalone: standalone(),
+          email: memberEmail(),
           visit: !!visit
         }),
         keepalive: true
@@ -88,11 +96,13 @@
   let first = shouldCountVisit();
   ping(first);
   trackInstalls();
-  setInterval(() => ping(false), 45000);
+  setInterval(() => ping(false), 20000);
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') ping(false);
   });
+  window.addEventListener('focus', () => ping(false));
+  document.addEventListener('click', () => ping(false), { once: true, capture: true });
 
-  window.AMENS_ANALYTICS = { sid, reportInstall };
+  window.AMENS_ANALYTICS = { sid, reportInstall, ping };
 })();

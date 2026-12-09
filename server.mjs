@@ -6,14 +6,16 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT || 80);
-const ONLINE_MS = 90_000;
+const ONLINE_MS = 120_000;
 const STATS_FILE = path.join(__dirname, 'data', 'stats.json');
 const EMAILS_FILE = path.join(__dirname, 'data', 'emails.json');
+const SUPPORT_FILE = path.join(__dirname, 'data', 'support.json');
 const ADMIN_KEY = process.env.ADMIN_KEY || 'Senha2020@';
 
 const online = new Map();
 let stats = loadStats();
 let emails = loadEmails();
+let support = loadSupport();
 const installIds = new Set(stats.installIds || []);
 
 function loadEmails() {
@@ -34,6 +36,107 @@ function saveEmails() {
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(email) && email.length <= 120;
+}
+
+function loadSupport() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(SUPPORT_FILE, 'utf8'));
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveSupport() {
+  try {
+    fs.mkdirSync(path.dirname(SUPPORT_FILE), { recursive: true });
+    fs.writeFileSync(SUPPORT_FILE, JSON.stringify(support));
+  } catch {}
+}
+
+function supportAutoReply(payload) {
+  const msg = String(payload.message || '').toLowerCase();
+  if (payload.action === 'refund') {
+    const email = String(payload.email || '').trim();
+    const proto = 'R' + Date.now().toString().slice(-8);
+    return {
+      message: `Recebi seu pedido de reembolso para ${email}. Protocolo ${proto}. Nossa equipe analisa em até 3 dias úteis e responde neste mesmo e-mail.`,
+      protocol: proto,
+      refundForm: false,
+      state: 'refund_done'
+    };
+  }
+  if (/reembolso|estorno|devolver|cancelar/.test(msg)) {
+    return {
+      message: 'Para solicitar reembolso, informe o e-mail usado na compra. Você pode digitar aqui ou abrir o formulário abaixo.',
+      refundForm: true,
+      state: 'refund'
+    };
+  }
+  if (/acesso|liberar|conteúdo|conteudo|não consigo|nao consigo|login|entrar/.test(msg)) {
+    return {
+      message: 'Seu acesso fica nesta área de membros. Toque em “7 Orações Sagradas”, “Central dos Quatro Arcanjos” ou “Cântico Angelical” na tela inicial. Se algum item estiver trancado, ele é um extra adquirido à parte.',
+      links: [{ href: 'novena.html', label: 'Abrir 7 Orações Sagradas' }],
+      state: 'access'
+    };
+  }
+  if (/áudio|audio|vídeo|video|ouvir|tocar|som/.test(msg)) {
+    return {
+      message: 'Os vídeos e áudios estão salvos neste entregável. Abra o dia desejado e toque em “Clique para ouvir” para ativar o som. Se algo não carregar, atualize a página.',
+      state: 'media'
+    };
+  }
+  if (/horário|horario|madrugada|4h|quando rezar/.test(msg)) {
+    return {
+      message: 'O recomendado é rezar entre 4h e 7h da manhã, uma oração por dia, na ordem. Se não der nesse horário, reze assim que acordar — a constância importa mais.',
+      state: 'schedule'
+    };
+  }
+  return {
+    message: 'Posso ajudar com acesso ao conteúdo, áudio/vídeo, horário das orações ou reembolso. Me diga qual é a sua dúvida, ou use os atalhos acima. Se preferir atendimento humano: suporte.pedidos.2026@gmail.com',
+    state: 'faq'
+  };
+}
+
+function getOrCreateThread(id, meta = {}) {
+  const now = Date.now();
+  if (!support[id]) {
+    support[id] = {
+      id,
+      email: meta.email || '',
+      page: meta.page || '',
+      ua: meta.ua || '',
+      createdAt: now,
+      updatedAt: now,
+      status: 'open',
+      human: false,
+      unreadAdmin: 0,
+      messages: [{
+        id: 'm' + now,
+        role: 'bot',
+        source: 'auto',
+        text: 'Oi! Sou o assistente virtual do suporte dos 7 Améns. Me conta: como posso te ajudar hoje?',
+        at: now
+      }]
+    };
+  } else {
+    if (meta.email) support[id].email = meta.email;
+    if (meta.page) support[id].page = meta.page;
+    if (meta.ua) support[id].ua = meta.ua;
+  }
+  return support[id];
+}
+
+function publicThread(thread, since = 0) {
+  const messages = (thread.messages || []).filter((m) => m.at > since);
+  return {
+    id: thread.id,
+    email: thread.email || '',
+    status: thread.status,
+    human: !!thread.human,
+    updatedAt: thread.updatedAt,
+    messages
+  };
 }
 
 function adminOk(req, url) {
@@ -175,10 +278,11 @@ async function handleApi(req, res, url) {
     const page = String(body.page || 'index.html').slice(0, 80);
     const isNew = !online.has(id);
     const ua = String(body.ua || '').slice(0, 160);
+    const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
     const standalone = !!body.standalone;
     const mobile = /mobile|android|iphone|ipad/i.test(ua);
 
-    online.set(id, { id, page, at: now, ua, standalone, mobile });
+    online.set(id, { id, page, at: now, ua, standalone, mobile, email });
 
     if (isNew || body.visit) {
       stats.visitsTotal += 1;
@@ -189,7 +293,7 @@ async function handleApi(req, res, url) {
       if (mobile) stats.devices.mobile += 1;
       else stats.devices.desktop += 1;
       stats.lastSeen = now;
-      if (stats.visitsTotal % 5 === 0) saveStats();
+      saveStats();
     }
 
     pruneOnline(now);
@@ -247,7 +351,8 @@ async function handleApi(req, res, url) {
         at: r.at,
         agoSec: Math.round((now - r.at) / 1000),
         mobile: r.mobile,
-        standalone: r.standalone
+        standalone: r.standalone,
+        email: r.email || ''
       }));
 
     const topPages = Object.entries(stats.pages)
@@ -261,6 +366,8 @@ async function handleApi(req, res, url) {
       last7.push({ day: d, visits: stats.visitsByDay[d] || 0 });
     }
 
+    const openSupport = Object.values(support).filter((t) => t.status === 'open').length;
+
     return send(res, 200, {
       ok: true,
       online: online.size,
@@ -273,10 +380,186 @@ async function handleApi(req, res, url) {
       emailsTotal: emails.length,
       installsTotal: stats.installsTotal || 0,
       installsToday: (stats.installsByDay && stats.installsByDay[today]) || 0,
+      supportOpen: openSupport,
       serverTime: now,
       firstSeen: stats.firstSeen,
       lastSeen: stats.lastSeen
     });
+  }
+
+  if (url.pathname === '/api/support/message' && req.method === 'POST') {
+    const body = await readBody(req);
+    const id = String(body.id || '').slice(0, 64);
+    if (!id) return send(res, 400, { ok: false, error: 'id' });
+    const text = String(body.message || '').trim().slice(0, 700);
+    if (!text && body.action !== 'open') return send(res, 400, { ok: false, error: 'message' });
+
+    const now = Date.now();
+    const thread = getOrCreateThread(id, {
+      email: String(body.email || '').trim().toLowerCase().slice(0, 120),
+      page: String(body.page || '').slice(0, 80),
+      ua: String(body.ua || '').slice(0, 160)
+    });
+    thread.status = 'open';
+    thread.updatedAt = now;
+
+    if (body.action === 'open') {
+      saveSupport();
+      return send(res, 200, { ok: true, ...publicThread(thread) });
+    }
+
+    thread.messages.push({
+      id: 'm' + now + '-u',
+      role: 'user',
+      source: 'user',
+      text,
+      at: now,
+      meta: body.action === 'refund' ? {
+        action: 'refund',
+        email: String(body.email || '').slice(0, 120),
+        name: String(body.name || '').slice(0, 100),
+        phone: String(body.phone || '').slice(0, 30)
+      } : undefined
+    });
+    thread.unreadAdmin = (thread.unreadAdmin || 0) + 1;
+
+    let auto = null;
+    if (!thread.human) {
+      auto = supportAutoReply({
+        action: body.action === 'refund' ? 'refund' : 'message',
+        message: text,
+        email: body.email || thread.email
+      });
+      thread.messages.push({
+        id: 'm' + now + '-b',
+        role: 'bot',
+        source: 'auto',
+        text: auto.message,
+        at: now + 1,
+        data: {
+          refundForm: auto.refundForm,
+          state: auto.state,
+          links: auto.links,
+          protocol: auto.protocol
+        }
+      });
+      if (auto.state) thread.state = auto.state;
+    }
+
+    if (thread.messages.length > 120) {
+      thread.messages = thread.messages.slice(-120);
+    }
+    saveSupport();
+    return send(res, 200, {
+      ok: true,
+      human: !!thread.human,
+      auto,
+      ...publicThread(thread)
+    });
+  }
+
+  if (url.pathname === '/api/support/poll' && req.method === 'GET') {
+    const id = String(url.searchParams.get('id') || '').slice(0, 64);
+    const since = Number(url.searchParams.get('since') || 0) || 0;
+    if (!id || !support[id]) {
+      return send(res, 200, { ok: true, messages: [], human: false, status: 'none' });
+    }
+    const thread = support[id];
+    return send(res, 200, {
+      ok: true,
+      human: !!thread.human,
+      status: thread.status,
+      ...publicThread(thread, since)
+    });
+  }
+
+  if (url.pathname === '/api/support/threads' && req.method === 'GET') {
+    if (!adminOk(req, url)) return send(res, 401, { ok: false, error: 'unauthorized' });
+    const list = Object.values(support)
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .slice(0, 100)
+      .map((t) => {
+        const last = (t.messages || [])[t.messages.length - 1];
+        return {
+          id: t.id,
+          email: t.email || '',
+          status: t.status,
+          human: !!t.human,
+          unreadAdmin: t.unreadAdmin || 0,
+          updatedAt: t.updatedAt,
+          page: t.page || '',
+          preview: last ? String(last.text || '').slice(0, 100) : '',
+          lastRole: last ? last.role : '',
+          count: (t.messages || []).length
+        };
+      });
+    return send(res, 200, {
+      ok: true,
+      total: list.length,
+      open: list.filter((t) => t.status === 'open').length,
+      threads: list
+    });
+  }
+
+  if (url.pathname === '/api/support/thread' && req.method === 'GET') {
+    if (!adminOk(req, url)) return send(res, 401, { ok: false, error: 'unauthorized' });
+    const id = String(url.searchParams.get('id') || '').slice(0, 64);
+    const thread = support[id];
+    if (!thread) return send(res, 404, { ok: false, error: 'not_found' });
+    thread.unreadAdmin = 0;
+    saveSupport();
+    return send(res, 200, {
+      ok: true,
+      thread: {
+        id: thread.id,
+        email: thread.email || '',
+        status: thread.status,
+        human: !!thread.human,
+        page: thread.page || '',
+        ua: thread.ua || '',
+        createdAt: thread.createdAt,
+        updatedAt: thread.updatedAt,
+        messages: thread.messages || []
+      }
+    });
+  }
+
+  if (url.pathname === '/api/support/reply' && req.method === 'POST') {
+    const body = await readBody(req);
+    if (!adminOk(req, url) && body.key !== ADMIN_KEY) {
+      return send(res, 401, { ok: false, error: 'unauthorized' });
+    }
+    const id = String(body.id || '').slice(0, 64);
+    const text = String(body.message || '').trim().slice(0, 700);
+    if (!id || !support[id] || !text) return send(res, 400, { ok: false, error: 'invalid' });
+    const now = Date.now();
+    const thread = support[id];
+    thread.human = true;
+    thread.status = 'open';
+    thread.updatedAt = now;
+    thread.messages.push({
+      id: 'm' + now + '-a',
+      role: 'agent',
+      source: 'admin',
+      text,
+      at: now
+    });
+    if (thread.messages.length > 120) thread.messages = thread.messages.slice(-120);
+    saveSupport();
+    return send(res, 200, { ok: true, thread: publicThread(thread) });
+  }
+
+  if (url.pathname === '/api/support/close' && req.method === 'POST') {
+    const body = await readBody(req);
+    if (!adminOk(req, url) && body.key !== ADMIN_KEY) {
+      return send(res, 401, { ok: false, error: 'unauthorized' });
+    }
+    const id = String(body.id || '').slice(0, 64);
+    if (!id || !support[id]) return send(res, 404, { ok: false });
+    support[id].status = 'closed';
+    support[id].updatedAt = Date.now();
+    saveSupport();
+    return send(res, 200, { ok: true });
   }
 
   return send(res, 404, { ok: false, error: 'not_found' });

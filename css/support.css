@@ -20,6 +20,8 @@
 .support-message p{margin:0}
 .support-message-user{background:#5b4532;color:#fff5e5;align-self:flex-end;border-bottom-right-radius:5px}
 .support-message-bot{border-bottom-left-radius:5px}
+.support-message-agent{background:#e8f0e4;border:1px solid #b7d0ad}
+.support-agent-tag{display:block;font-size:11px;font-weight:800;color:#2f5a34;margin-bottom:4px;letter-spacing:.02em}
 .support-message a{display:block;margin-top:9px;font-size:13px;font-weight:800;color:#6c4512;text-decoration:underline;overflow-wrap:anywhere}
 .support-quick{display:flex;flex-wrap:wrap;gap:8px;padding:4px 18px 12px;flex-shrink:0}
 .support-quick[hidden]{display:none}

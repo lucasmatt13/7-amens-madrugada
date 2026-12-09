@@ -129,6 +129,11 @@ body.amens-locked .app,body.amens-locked .app-tabbar{visibility:hidden}
       err.textContent = 'Abrindo…';
       await registrar(email);
       setEmail(email);
+      try {
+        if (window.AMENS_ANALYTICS && window.AMENS_ANALYTICS.ping) {
+          window.AMENS_ANALYTICS.ping(false);
+        }
+      } catch {}
       fechar(gate);
     });
   }
