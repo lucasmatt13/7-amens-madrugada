@@ -611,6 +611,32 @@ h1.title { font-weight: 700; line-height: 1.15; }
   background: oklch(0.97 0.014 75 / 0.78);
 }
 
+/* Tela do dia / player */
+.video-wrap-embed {
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -24px oklch(0.22 0.03 50 / 0.5);
+}
+.video-wrap-embed .corner-mask { display: none; }
+.content .kicker {
+  letter-spacing: .08em;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent-strong);
+}
+.content .material-btn {
+  border-radius: 16px;
+  min-height: 52px;
+  font-weight: 800;
+  background: var(--surface-alt);
+  border: 1px solid var(--hairline);
+}
+.content .banner {
+  border-radius: 16px;
+  background: var(--painel);
+  color: var(--card-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dia-row, .home-salmo, .home-hero-card { transition: none; }
   .home-top,
