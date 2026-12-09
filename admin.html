@@ -67,18 +67,18 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 <body>
 <div class="app">
   <div class="admin-wrap">
-    <div class="admin-top">
+    <div class="admin-top" id="admin-top" hidden>
       <div>
         <h1>Painel admin</h1>
         <p>Acesso interno · não aparece para o membro</p>
       </div>
-      <button type="button" class="admin-logout" id="sair" hidden>Sair</button>
+      <button type="button" class="admin-logout" id="sair">Sair</button>
     </div>
 
     <section class="admin-gate" id="gate">
-      <div class="admin-card">
-        <h2>Entrar</h2>
-        <p>Área restrita para análise, avisos e operação do app.</p>
+      <div class="admin-card" style="max-width:420px;margin:48px auto 0">
+        <h2>Login do painel</h2>
+        <p>Área restrita — use o e-mail e a senha do admin.</p>
         <label for="admin-email">E-mail</label>
         <input id="admin-email" type="email" autocomplete="username" placeholder="admin@admin.com">
         <label for="senha">Senha</label>
@@ -282,7 +282,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   function unlock() {
     gate.hidden = true;
     painel.hidden = false;
-    sair.hidden = false;
+    document.getElementById('admin-top').hidden = false;
     boot();
     carregarStats();
     clearInterval(poll);

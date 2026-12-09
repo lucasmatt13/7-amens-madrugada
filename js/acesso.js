@@ -30,22 +30,32 @@
     const s = document.createElement('style');
     s.id = STYLE_ID;
     s.textContent = `
-.amens-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;
-  background:rgba(28,20,14,.55);padding:18px;box-sizing:border-box}
-.amens-gate-card{width:100%;max-width:420px;background:#f7f1e8;border-radius:24px 24px 18px 18px;
-  padding:22px 20px 20px;display:flex;flex-direction:column;gap:12px;
-  box-shadow:0 -12px 40px rgba(0,0,0,.28);margin-bottom:env(safe-area-inset-bottom)}
-.amens-gate-card img{width:56px;height:56px;border-radius:14px;object-fit:cover;align-self:center}
-.amens-gate-card h2{margin:0;text-align:center;font:700 24px Literata,Georgia,serif;color:#2a2118}
-.amens-gate-card p{margin:0;text-align:center;font:500 15px Manrope,sans-serif;color:#5a4a3c;line-height:1.45}
+.amens-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+  padding:24px 18px;box-sizing:border-box;
+  background:linear-gradient(165deg,#2a2118 0%,#3c2b20 42%,#1c1612 100%);
+  overflow:auto}
+.amens-gate::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(226,196,122,.35),transparent 70%)}
+.amens-gate-card{position:relative;width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;
+  padding:28px 22px 24px;border-radius:22px;background:rgba(247,241,232,.96);
+  box-shadow:0 24px 60px rgba(0,0,0,.35);box-sizing:border-box}
+.amens-gate-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:4px}
+.amens-gate-brand img{width:72px;height:72px;border-radius:18px;object-fit:cover;
+  box-shadow:0 8px 24px rgba(60,43,32,.25)}
+.amens-gate-brand strong{font:700 22px Literata,Georgia,serif;color:#2a2118;text-align:center;line-height:1.2}
+.amens-gate-card h2{margin:0;text-align:center;font:700 20px Literata,Georgia,serif;color:#2a2118}
+.amens-gate-card > p{margin:0;text-align:center;font:500 15px Manrope,sans-serif;color:#5a4a3c;line-height:1.45}
 .amens-gate-card label{font:800 13px Manrope,sans-serif;color:#3c2b20}
-.amens-gate-card input{width:100%;min-height:54px;border-radius:14px;border:1px solid #d8cbb8;
+.amens-gate-card input{width:100%;min-height:54px;border-radius:14px;border:1.5px solid #d8cbb8;
   padding:0 14px;font:600 16px Manrope,sans-serif;color:#2a2118;background:#fff;box-sizing:border-box}
+.amens-gate-card input:focus{outline:2px solid #e2c47a;outline-offset:1px;border-color:#c4a86a}
 .amens-gate-card button{min-height:54px;border:0;border-radius:14px;background:#3c2b20;color:#f7f1e8;
-  font:800 16px Manrope,sans-serif;cursor:pointer}
-.amens-gate-card button:disabled{opacity:.6}
+  font:800 16px Manrope,sans-serif;cursor:pointer;margin-top:2px}
+.amens-gate-card button:disabled{opacity:.6;cursor:wait}
 .amens-gate-err{min-height:18px;margin:0;font:700 13px Manrope,sans-serif;color:#a33;text-align:center}
+.amens-gate-note{margin:0;text-align:center;font:500 12px Manrope,sans-serif;color:#8a7a6a}
 body.amens-locked{overflow:hidden}
+body.amens-locked .app,body.amens-locked .app-tabbar{visibility:hidden}
 `;
     document.head.appendChild(s);
   }
@@ -64,7 +74,6 @@ body.amens-locked{overflow:hidden}
       });
       return r.ok;
     } catch {
-      // Offline / falha de rede: ainda libera no aparelho
       return true;
     }
   }
@@ -87,14 +96,18 @@ body.amens-locked{overflow:hidden}
     gate.setAttribute('aria-labelledby', 'amens-gate-title');
     gate.innerHTML = `
       <form class="amens-gate-card" id="amens-gate-form">
-        <img src="assets/images/icon-96.png" alt="" width="56" height="56">
-        <h2 id="amens-gate-title">Bem-vindo(a)</h2>
-        <p>Digite seu e-mail para entrar no app. É rápido e gratuito.</p>
-        <label for="amens-gate-email">Seu e-mail</label>
+        <div class="amens-gate-brand">
+          <img src="assets/images/icon-96.png" alt="" width="72" height="72">
+          <strong>7 Améns da Madrugada</strong>
+        </div>
+        <h2 id="amens-gate-title">Entrar no app</h2>
+        <p>Informe seu e-mail para liberar o acesso. Qualquer e-mail válido funciona.</p>
+        <label for="amens-gate-email">E-mail</label>
         <input id="amens-gate-email" type="email" inputmode="email" autocomplete="email"
-          placeholder="nome@email.com" required>
+          placeholder="nome@email.com" required autofocus>
         <p class="amens-gate-err" id="amens-gate-err" role="status"></p>
-        <button type="submit" id="amens-gate-btn">Entrar no app</button>
+        <button type="submit" id="amens-gate-btn">Continuar</button>
+        <p class="amens-gate-note">Usamos só para liberar seu acesso neste aparelho.</p>
       </form>
     `;
     document.body.appendChild(gate);
@@ -102,7 +115,7 @@ body.amens-locked{overflow:hidden}
     const input = document.getElementById('amens-gate-email');
     const err = document.getElementById('amens-gate-err');
     const btn = document.getElementById('amens-gate-btn');
-    setTimeout(() => input.focus(), 200);
+    setTimeout(() => input.focus(), 150);
 
     document.getElementById('amens-gate-form').addEventListener('submit', async (e) => {
       e.preventDefault();
