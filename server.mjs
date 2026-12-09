@@ -10,12 +10,14 @@ const ONLINE_MS = 120_000;
 const STATS_FILE = path.join(__dirname, 'data', 'stats.json');
 const EMAILS_FILE = path.join(__dirname, 'data', 'emails.json');
 const SUPPORT_FILE = path.join(__dirname, 'data', 'support.json');
+const PROGRESS_FILE = path.join(__dirname, 'data', 'progress.json');
 const ADMIN_KEY = process.env.ADMIN_KEY || 'Senha2020@';
 
 const online = new Map();
 let stats = loadStats();
 let emails = loadEmails();
 let support = loadSupport();
+let progressByEmail = loadProgress();
 const installIds = new Set(stats.installIds || []);
 
 function loadEmails() {
@@ -45,6 +47,22 @@ function loadSupport() {
   } catch {
     return {};
   }
+}
+
+function loadProgress() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(PROGRESS_FILE, 'utf8'));
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveProgress() {
+  try {
+    fs.mkdirSync(path.dirname(PROGRESS_FILE), { recursive: true });
+    fs.writeFileSync(PROGRESS_FILE, JSON.stringify(progressByEmail));
+  } catch {}
 }
 
 function saveSupport() {
@@ -312,7 +330,12 @@ async function handleApi(req, res, url) {
       existing.lastAccess = now;
       existing.times = (existing.times || 1) + 1;
       saveEmails();
-      return send(res, 200, { ok: true, email, returning: true });
+      return send(res, 200, {
+        ok: true,
+        email,
+        returning: true,
+        progress: progressByEmail[email] || null
+      });
     }
     emails.push({
       email,
@@ -323,7 +346,37 @@ async function handleApi(req, res, url) {
       page: String(body.page || '').slice(0, 80)
     });
     saveEmails();
-    return send(res, 200, { ok: true, email, returning: false });
+    return send(res, 200, { ok: true, email, returning: false, progress: null });
+  }
+
+  if (url.pathname === '/api/progress' && req.method === 'GET') {
+    const email = String(url.searchParams.get('email') || '').trim().toLowerCase();
+    if (!isValidEmail(email)) return send(res, 400, { ok: false, error: 'email_invalido' });
+    return send(res, 200, {
+      ok: true,
+      email,
+      progress: progressByEmail[email] || null
+    });
+  }
+
+  if (url.pathname === '/api/progress' && req.method === 'POST') {
+    const body = await readBody(req);
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!isValidEmail(email)) return send(res, 400, { ok: false, error: 'email_invalido' });
+    const incoming = body.progress && typeof body.progress === 'object' ? body.progress : {};
+    const clean = {
+      dias: incoming.dias && typeof incoming.dias === 'object' ? incoming.dias : {},
+      ultimoDia: Number(incoming.ultimoDia) || 0,
+      atualizadoEm: String(incoming.atualizadoEm || new Date().toISOString()).slice(0, 40)
+    };
+    const prev = progressByEmail[email];
+    const prevAt = Date.parse(prev?.atualizadoEm || 0) || 0;
+    const nextAt = Date.parse(clean.atualizadoEm) || Date.now();
+    if (!prev || nextAt >= prevAt) {
+      progressByEmail[email] = clean;
+      saveProgress();
+    }
+    return send(res, 200, { ok: true, email, progress: progressByEmail[email] });
   }
 
   if (url.pathname === '/api/emails' && req.method === 'GET') {

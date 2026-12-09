@@ -4,6 +4,13 @@
   const KEY = 'amens-progresso-v1';
   const LEMBRETE_KEY = 'amens-lembrete-v1';
 
+  function emailAtual() {
+    try {
+      if (window.ACESSO && window.ACESSO.getEmail) return window.ACESSO.getEmail() || '';
+      return (localStorage.getItem('amens-email-v1') || '').trim().toLowerCase();
+    } catch { return ''; }
+  }
+
   function ler() {
     try {
       return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
@@ -14,6 +21,20 @@
 
   function salvar(data) {
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
+    syncServer(data);
+  }
+
+  function syncServer(data) {
+    const email = emailAtual();
+    if (!email) return;
+    try {
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, progress: data }),
+        keepalive: true
+      }).catch(() => {});
+    } catch {}
   }
 
   function marcarDia(n) {
@@ -75,6 +96,7 @@
     diasFeitos,
     resumo,
     lerLembrete,
-    salvarLembrete
+    salvarLembrete,
+    syncServer: () => syncServer(ler())
   };
 })();

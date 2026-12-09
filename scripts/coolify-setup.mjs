@@ -84,6 +84,20 @@ fs.writeFileSync(
   JSON.stringify({ projectUuid, appUuid, domain: 'https://acesso.poderdaoracao.com' }, null, 2)
 );
 
+console.log('2b) Persistent volume /app/data...');
+const storages = await api('GET', `/api/v1/applications/${appUuid}/storages`);
+const list = storages.json?.persistent_storages || [];
+if (!list.some((s) => s.mount_path === '/app/data')) {
+  const vol = await api('POST', `/api/v1/applications/${appUuid}/storages`, {
+    type: 'persistent',
+    name: 'amens-data',
+    mount_path: '/app/data'
+  });
+  console.log('volume', vol.status, vol.text);
+} else {
+  console.log('volume already exists');
+}
+
 console.log('3) Deploying...');
 const dep = await api('POST', `/api/v1/deploy?uuid=${appUuid}&force=true`);
 console.log('deploy', dep.status, dep.text);

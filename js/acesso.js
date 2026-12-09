@@ -30,10 +30,11 @@
     const s = document.createElement('style');
     s.id = STYLE_ID;
     s.textContent = `
-.amens-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
-  padding:24px 18px;box-sizing:border-box;
-  background:linear-gradient(165deg,#2a2118 0%,#3c2b20 42%,#1c1612 100%);
-  overflow:auto}
+html.amens-need-email,html.amens-need-email body{background:#2a2118!important}
+html.amens-need-email body > *:not(#amens-gate){visibility:hidden!important;pointer-events:none!important}
+.amens-gate{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;
+  padding:24px 18px;box-sizing:border-box;visibility:visible!important;pointer-events:auto!important;
+  background:linear-gradient(165deg,#2a2118 0%,#3c2b20 42%,#1c1612 100%);overflow:auto}
 .amens-gate::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
   background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(226,196,122,.35),transparent 70%)}
 .amens-gate-card{position:relative;width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;
@@ -55,7 +56,6 @@
 .amens-gate-err{min-height:18px;margin:0;font:700 13px Manrope,sans-serif;color:#a33;text-align:center}
 .amens-gate-note{margin:0;text-align:center;font:500 12px Manrope,sans-serif;color:#8a7a6a}
 body.amens-locked{overflow:hidden}
-body.amens-locked .app,body.amens-locked .app-tabbar{visibility:hidden}
 `;
     document.head.appendChild(s);
   }
@@ -78,76 +78,124 @@ body.amens-locked .app,body.amens-locked .app-tabbar{visibility:hidden}
     }
   }
 
-  function fechar(gate) {
+  async function puxarProgresso(email) {
+    try {
+      const r = await fetch('/api/progress?email=' + encodeURIComponent(email), { cache: 'no-store' });
+      const j = await r.json();
+      if (!j || !j.ok || !j.progress) return;
+      const remote = j.progress;
+      let local = {};
+      try { local = JSON.parse(localStorage.getItem('amens-progresso-v1') || '{}') || {}; } catch {}
+      const remoteAt = Date.parse(remote.atualizadoEm || 0) || 0;
+      const localAt = Date.parse(local.atualizadoEm || 0) || 0;
+      if (remoteAt >= localAt) {
+        localStorage.setItem('amens-progresso-v1', JSON.stringify(remote));
+      } else if (local.dias) {
+        await fetch('/api/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, progress: local }),
+          keepalive: true
+        });
+      }
+    } catch {}
+  }
+
+  function liberar(gate) {
+    document.documentElement.classList.remove('amens-need-email');
     document.body.classList.remove('amens-locked');
-    gate.remove();
+    if (gate) gate.remove();
   }
 
   function mostrarGate() {
     if (document.getElementById('amens-gate')) return;
     injectStyle();
-    document.body.classList.add('amens-locked');
+    document.documentElement.classList.add('amens-need-email');
+    if (document.body) document.body.classList.add('amens-locked');
 
-    const gate = document.createElement('div');
-    gate.id = 'amens-gate';
-    gate.className = 'amens-gate';
-    gate.setAttribute('role', 'dialog');
-    gate.setAttribute('aria-modal', 'true');
-    gate.setAttribute('aria-labelledby', 'amens-gate-title');
-    gate.innerHTML = `
-      <form class="amens-gate-card" id="amens-gate-form">
-        <div class="amens-gate-brand">
-          <img src="assets/images/icon-96.png" alt="" width="72" height="72">
-          <strong>7 Améns da Madrugada</strong>
-        </div>
-        <h2 id="amens-gate-title">Entrar no app</h2>
-        <p>Informe seu e-mail para liberar o acesso. Qualquer e-mail válido funciona.</p>
-        <label for="amens-gate-email">E-mail</label>
-        <input id="amens-gate-email" type="email" inputmode="email" autocomplete="email"
-          placeholder="nome@email.com" required autofocus>
-        <p class="amens-gate-err" id="amens-gate-err" role="status"></p>
-        <button type="submit" id="amens-gate-btn">Continuar</button>
-        <p class="amens-gate-note">Usamos só para liberar seu acesso neste aparelho.</p>
-      </form>
-    `;
-    document.body.appendChild(gate);
+    const mount = () => {
+      if (document.getElementById('amens-gate')) return;
+      const gate = document.createElement('div');
+      gate.id = 'amens-gate';
+      gate.className = 'amens-gate';
+      gate.setAttribute('role', 'dialog');
+      gate.setAttribute('aria-modal', 'true');
+      gate.setAttribute('aria-labelledby', 'amens-gate-title');
+      gate.innerHTML = `
+        <form class="amens-gate-card" id="amens-gate-form">
+          <div class="amens-gate-brand">
+            <img src="assets/images/icon-96.png" alt="" width="72" height="72">
+            <strong>7 Améns da Madrugada</strong>
+          </div>
+          <h2 id="amens-gate-title">Entrar no app</h2>
+          <p>Digite seu e-mail para liberar o acesso e salvar seu progresso.</p>
+          <label for="amens-gate-email">E-mail</label>
+          <input id="amens-gate-email" type="email" inputmode="email" autocomplete="email"
+            placeholder="nome@email.com" required>
+          <p class="amens-gate-err" id="amens-gate-err" role="status"></p>
+          <button type="submit" id="amens-gate-btn">Continuar</button>
+          <p class="amens-gate-note">Qualquer e-mail válido libera. Seu progresso fica ligado a este e-mail.</p>
+        </form>
+      `;
+      document.body.appendChild(gate);
 
-    const input = document.getElementById('amens-gate-email');
-    const err = document.getElementById('amens-gate-err');
-    const btn = document.getElementById('amens-gate-btn');
-    setTimeout(() => input.focus(), 150);
+      const input = document.getElementById('amens-gate-email');
+      const err = document.getElementById('amens-gate-err');
+      const btn = document.getElementById('amens-gate-btn');
+      setTimeout(() => input.focus(), 120);
 
-    document.getElementById('amens-gate-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = String(input.value || '').trim().toLowerCase();
-      if (!valid(email)) {
-        err.textContent = 'Digite um e-mail válido.';
-        input.focus();
-        return;
-      }
-      btn.disabled = true;
-      err.textContent = 'Abrindo…';
-      await registrar(email);
-      setEmail(email);
-      try {
-        if (window.AMENS_ANALYTICS && window.AMENS_ANALYTICS.ping) {
-          window.AMENS_ANALYTICS.ping(false);
+      document.getElementById('amens-gate-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = String(input.value || '').trim().toLowerCase();
+        if (!valid(email)) {
+          err.textContent = 'Digite um e-mail válido.';
+          input.focus();
+          return;
         }
-      } catch {}
-      fechar(gate);
-    });
+        btn.disabled = true;
+        err.textContent = 'Abrindo…';
+        await registrar(email);
+        setEmail(email);
+        await puxarProgresso(email);
+        try {
+          if (window.AMENS_ANALYTICS && window.AMENS_ANALYTICS.ping) {
+            window.AMENS_ANALYTICS.ping(false);
+          }
+        } catch {}
+        liberar(gate);
+        // recarrega pra aplicar progresso na home
+        location.reload();
+      });
+    };
+
+    if (document.body) mount();
+    else document.addEventListener('DOMContentLoaded', mount);
   }
 
   function init() {
-    if (isExempt()) return;
-    if (getEmail()) return;
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', mostrarGate);
-    } else {
-      mostrarGate();
+    if (isExempt()) {
+      document.documentElement.classList.remove('amens-need-email');
+      return;
     }
+    injectStyle();
+    if (getEmail()) {
+      document.documentElement.classList.remove('amens-need-email');
+      // sincroniza progresso em background
+      puxarProgresso(getEmail());
+      return;
+    }
+    document.documentElement.classList.add('amens-need-email');
+    mostrarGate();
   }
 
-  window.ACESSO = { getEmail, setEmail };
+  window.ACESSO = {
+    getEmail,
+    setEmail,
+    valid,
+    syncProgress: () => {
+      const email = getEmail();
+      if (email) return puxarProgresso(email);
+    }
+  };
   init();
 })();
