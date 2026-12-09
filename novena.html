@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/support.css">
 <link rel="stylesheet" href="css/app-shell.css">
-<link rel="stylesheet" href="css/premium.css">
+<link rel="stylesheet" href="css/premium.css?v=11">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
 <link rel="apple-touch-icon" href="assets/images/icon-180.png">
 </head>
@@ -168,7 +168,7 @@
   }
   window.desenharDias = desenharDias;
 
-  // Ao voltar (bfcache / Voltar), redesenha a lista com o progresso atual
+  // Jornada principal: todos os dias liberados (trava por calendário desativada de propósito)
   window.addEventListener('pageshow', () => {
     renderLista();
     if (typeof window.desenharDias === 'function') window.desenharDias({ liberados: 7 });
@@ -177,7 +177,7 @@
     if (document.visibilityState === 'visible') renderLista();
   });
 </script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=2"></script>
 <script src="js/nav.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/support.js?v=20" defer></script>

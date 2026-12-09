@@ -24,12 +24,14 @@ function initConfirmModal() {
   const noBtn = document.getElementById('confirm-no');
   let pendingHref = null;
 
-  document.querySelectorAll('[data-confirm="true"]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      pendingHref = link.getAttribute('href');
-      scrim.classList.add('open');
-    });
+  // Delegação: sobrevive ao re-render da lista (pageshow / bfcache)
+  document.addEventListener('click', (e) => {
+    const link = e.target && e.target.closest ? e.target.closest('[data-confirm="true"]') : null;
+    if (!link || !scrim.contains || !document.body.contains(link)) return;
+    if (link.closest && link.closest('#confirm-modal')) return;
+    e.preventDefault();
+    pendingHref = link.getAttribute('href');
+    scrim.classList.add('open');
   });
 
   yesBtn.addEventListener('click', () => {

@@ -31,8 +31,17 @@
   }
 
   function maiorDiaConcluido(progresso, jornada = 'principal') {
-    const chave = new RegExp(`^${jornada}:([0-7])$`);
     let maior = 0;
+    // Formato atual: { dias: { '1': { feitoEm } } }
+    if (progresso && progresso.dias && typeof progresso.dias === 'object') {
+      for (const key of Object.keys(progresso.dias)) {
+        const n = Number(key);
+        if (n >= 1 && n <= 7) maior = Math.max(maior, n);
+      }
+      return maior;
+    }
+    // Formato legado: [{ prayer_key: 'principal:1', completed: true }]
+    const chave = new RegExp(`^${jornada}:([0-7])$`);
     for (const item of Array.isArray(progresso) ? progresso : []) {
       if (!item || !item.completed) continue;
       const numero = chave.exec(String(item.prayer_key || ''));

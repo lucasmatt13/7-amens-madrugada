@@ -12,6 +12,7 @@ const EMAILS_FILE = path.join(__dirname, 'data', 'emails.json');
 const SUPPORT_FILE = path.join(__dirname, 'data', 'support.json');
 const PROGRESS_FILE = path.join(__dirname, 'data', 'progress.json');
 const ADMIN_KEY = process.env.ADMIN_KEY || 'Senha2020@';
+const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || 'admin@admin.com').trim().toLowerCase();
 
 const online = new Map();
 let stats = loadStats();
@@ -478,7 +479,18 @@ async function handleApi(req, res, url) {
     });
   }
 
+  if (url.pathname === '/api/admin/login' && req.method === 'POST') {
+    const body = await readBody(req);
+    const email = String(body.email || '').trim().toLowerCase();
+    const password = String(body.password || '');
+    if (email === ADMIN_EMAIL && password && password === ADMIN_KEY) {
+      return send(res, 200, { ok: true });
+    }
+    return send(res, 401, { ok: false, error: 'unauthorized' });
+  }
+
   if (url.pathname === '/api/stats' && req.method === 'GET') {
+    if (!adminOk(req, url)) return send(res, 401, { ok: false, error: 'unauthorized' });
     const now = Date.now();
     pruneOnline(now);
     const today = dayKey(now);

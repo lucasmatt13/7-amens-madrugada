@@ -305,8 +305,8 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 <script src="js/mensagens.js"></script>
 <script src="js/notificacoes.js"></script>
 <script>
-  const ADMIN_EMAIL = 'admin@admin.com';
-  const SENHA = 'Senha2020@';
+  const KEY_FLAG = 'amens-admin';
+  const KEY_SECRET = 'amens-admin-key';
   const gate = document.getElementById('gate');
   const painel = document.getElementById('painel');
   const status = document.getElementById('status');
@@ -317,19 +317,50 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   let selectedSupportId = null;
   let supportLoadSeq = 0;
   let supportThreadsCache = [];
+  let adminTyping = false;
+
+  function adminKey() {
+    try { return sessionStorage.getItem(KEY_SECRET) || ''; } catch { return ''; }
+  }
+
+  function withKey(url) {
+    const k = adminKey();
+    const sep = url.includes('?') ? '&' : '?';
+    return url + sep + 'key=' + encodeURIComponent(k);
+  }
 
   document.getElementById('admin-url').textContent = location.origin + '/admin.html';
 
-  if (sessionStorage.getItem('amens-admin') === '1') unlock();
+  if (sessionStorage.getItem(KEY_FLAG) === '1' && adminKey()) unlock();
+  else {
+    try {
+      sessionStorage.removeItem(KEY_FLAG);
+      sessionStorage.removeItem(KEY_SECRET);
+    } catch {}
+  }
 
-  document.getElementById('entrar').addEventListener('click', () => {
+  document.getElementById('entrar').addEventListener('click', async () => {
     const email = String(document.getElementById('admin-email').value || '').trim().toLowerCase();
     const senha = document.getElementById('senha').value;
-    const ok = email === ADMIN_EMAIL && senha === SENHA;
-    document.getElementById('gate-status').textContent = ok ? '' : 'E-mail ou senha incorretos.';
-    if (!ok) return;
-    sessionStorage.setItem('amens-admin', '1');
-    unlock();
+    const gateStatus = document.getElementById('gate-status');
+    gateStatus.textContent = 'Validando…';
+    try {
+      const r = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: senha })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) {
+        gateStatus.textContent = 'E-mail ou senha incorretos.';
+        return;
+      }
+      sessionStorage.setItem(KEY_FLAG, '1');
+      sessionStorage.setItem(KEY_SECRET, senha);
+      unlock();
+    } catch {
+      gateStatus.textContent = 'Não foi possível validar o login.';
+    }
   });
   document.getElementById('senha').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') document.getElementById('entrar').click();
@@ -339,7 +370,8 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   });
 
   sair.addEventListener('click', () => {
-    sessionStorage.removeItem('amens-admin');
+    sessionStorage.removeItem(KEY_FLAG);
+    sessionStorage.removeItem(KEY_SECRET);
     location.reload();
   });
 
@@ -408,7 +440,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 
   async function carregarEmails() {
     try {
-      const r = await fetch('/api/emails?key=' + encodeURIComponent(SENHA), { cache: 'no-store' });
+      const r = await fetch(withKey('/api/emails'), { cache: 'no-store' });
       const j = await r.json();
       if (!j.ok) throw new Error('fail');
       document.getElementById('emails-resumo').textContent = j.total + ' e-mail(s) no banco.';
@@ -442,7 +474,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 
   async function carregarStats() {
     try {
-      const r = await fetch('/api/stats', { cache: 'no-store' });
+      const r = await fetch(withKey('/api/stats'), { cache: 'no-store' });
       const j = await r.json();
       if (!j.ok) throw new Error('fail');
       document.getElementById('kpi-online').textContent = j.online;
@@ -560,7 +592,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 
   async function carregarSuporte(silent) {
     try {
-      const r = await fetch('/api/support/threads?key=' + encodeURIComponent(SENHA), { cache: 'no-store' });
+      const r = await fetch(withKey('/api/support/threads'), { cache: 'no-store' });
       const j = await r.json();
       if (!j.ok) throw new Error('fail');
       const threads = j.threads || [];
@@ -591,14 +623,20 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       }
 
       const stillExists = selectedSupportId && threads.some((t) => t.id === selectedSupportId);
+      // Nunca troca a conversa aberta no poll silencioso (evita enviar resposta no chat errado)
       if (!stillExists) {
-        // prioriza quem pediu atendente
-        const waitingThread = threads.find((t) => t.waitingHuman && t.status === 'open');
-        selectedSupportId = (waitingThread || threads[0]).id;
+        if (silent && selectedSupportId) {
+          selectedSupportId = null;
+        } else {
+          const waitingThread = threads.find((t) => t.waitingHuman && t.status === 'open');
+          selectedSupportId = (waitingThread || threads[0]).id;
+        }
       }
 
       renderSupportThreads(threads);
-      await abrirConversa(selectedSupportId, true);
+      if (selectedSupportId && !(silent && adminTyping)) {
+        await abrirConversa(selectedSupportId, true);
+      }
     } catch (err) {
       if (!silent) {
         document.getElementById('support-resumo').textContent = 'Não foi possível carregar o suporte.';
@@ -622,7 +660,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 
     try {
       const r = await fetch(
-        '/api/support/thread?id=' + encodeURIComponent(id) + '&key=' + encodeURIComponent(SENHA),
+        withKey('/api/support/thread?id=' + encodeURIComponent(id)),
         { cache: 'no-store' }
       );
       const j = await r.json();
@@ -646,18 +684,20 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
     }
     document.getElementById('support-status').textContent = 'Enviando…';
     try {
-      const r = await fetch('/api/support/reply?key=' + encodeURIComponent(SENHA), {
+      const key = adminKey();
+      const r = await fetch(withKey('/api/support/reply'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, message: text, key: SENHA })
+        body: JSON.stringify({ id, message: text, key })
       });
       const j = await r.json();
       if (!j.ok) throw new Error('fail');
       document.getElementById('support-reply').value = '';
+      adminTyping = false;
       document.getElementById('support-status').textContent = 'Mensagem enviada ao membro.';
       await abrirConversa(id, false);
       // atualiza só a lista, sem trocar a conversa aberta
-      const list = await fetch('/api/support/threads?key=' + encodeURIComponent(SENHA), { cache: 'no-store' }).then((x) => x.json());
+      const list = await fetch(withKey('/api/support/threads'), { cache: 'no-store' }).then((x) => x.json());
       if (list.ok) {
         supportThreadsCache = list.threads || [];
         renderSupportThreads(supportThreadsCache);
@@ -671,10 +711,11 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   async function encerrarSuporte() {
     if (!selectedSupportId) return;
     try {
-      await fetch('/api/support/close?key=' + encodeURIComponent(SENHA), {
+      const key = adminKey();
+      await fetch(withKey('/api/support/close'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: selectedSupportId, key: SENHA })
+        body: JSON.stringify({ id: selectedSupportId, key })
       });
       document.getElementById('support-status').textContent = 'Conversa encerrada.';
       await carregarSuporte();
@@ -712,7 +753,14 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   document.getElementById('btn-support-reply').addEventListener('click', responderSuporte);
   document.getElementById('btn-support-refresh').addEventListener('click', () => carregarSuporte());
   document.getElementById('btn-support-close').addEventListener('click', encerrarSuporte);
-  document.getElementById('support-reply').addEventListener('keydown', (e) => {
+  const supportReplyEl = document.getElementById('support-reply');
+  supportReplyEl.addEventListener('input', () => {
+    adminTyping = !!supportReplyEl.value.trim();
+  });
+  supportReplyEl.addEventListener('blur', () => {
+    adminTyping = !!supportReplyEl.value.trim();
+  });
+  supportReplyEl.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       responderSuporte();
