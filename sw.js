@@ -1,5 +1,5 @@
 /* Service Worker — 7 Améns da Madrugada */
-const VERSION = 'amens-v8';
+const VERSION = 'amens-v9';
 const SHELL = [
   './',
   './index.html',
@@ -46,6 +46,8 @@ const SHELL = [
   './assets/images/home/7-oracoes.jpg',
   './assets/images/home/arcanjos.jpg',
   './assets/images/home/cantico.jpg',
+  './assets/images/home/diario.jpg',
+  './assets/images/home/familia.jpg',
   './assets/images/tutorial/iphone-1-safari.jpg',
   './assets/images/tutorial/iphone-2-compartilhar.jpg',
   './assets/images/tutorial/iphone-3-adicionar.jpg',
