@@ -1,7 +1,11 @@
 ﻿<!doctype html>
 <html lang="pt-BR">
 <head>
-<script src="js/acesso.js"></script>
+<script>
+(function(){try{var p=(location.pathname.split('/').pop()||'index.html');if(/admin\.html$/i.test(p))return;if(!localStorage.getItem('amens-email-v1'))document.documentElement.classList.add('amens-need-email');}catch(e){document.documentElement.classList.add('amens-need-email');}})();
+</script>
+<style>html.amens-need-email{background:#2a2118}html.amens-need-email body>*:not(#amens-gate){visibility:hidden!important;pointer-events:none!important}html.amens-need-email #amens-gate{visibility:visible!important;pointer-events:auto!important}</style>
+<script src="js/acesso.js?v=18"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Oração guiada dos 7 Améns da Madrugada.">

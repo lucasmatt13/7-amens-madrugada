@@ -172,7 +172,20 @@ body.amens-locked{overflow:hidden}
     else document.addEventListener('DOMContentLoaded', mount);
   }
 
+  function forcarSwNovo() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((reg) => {
+        try { reg.update(); } catch {}
+        if (reg.waiting) {
+          try { reg.waiting.postMessage({ type: 'skip-waiting' }); } catch {}
+        }
+      });
+    }).catch(() => {});
+  }
+
   function init() {
+    forcarSwNovo();
     if (isExempt()) {
       document.documentElement.classList.remove('amens-need-email');
       return;
@@ -180,7 +193,6 @@ body.amens-locked{overflow:hidden}
     injectStyle();
     if (getEmail()) {
       document.documentElement.classList.remove('amens-need-email');
-      // sincroniza progresso em background
       puxarProgresso(getEmail());
       return;
     }
