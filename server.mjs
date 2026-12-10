@@ -903,12 +903,62 @@ async function handleApi(req, res, url) {
     const row = pushByEmail[email] || { email, subs: [], hora: PUSH_HORA_PADRAO, updatedAt: 0 };
     row.hora = /^\d{2}:\d{2}$/.test(hora) ? hora : PUSH_HORA_PADRAO;
     row.updatedAt = Date.now();
+    row.ua = String(body.ua || row.ua || '').slice(0, 160);
+    row.standalone = !!body.standalone;
     row.subs = (row.subs || []).filter((s) => s && s.endpoint && s.endpoint !== sub.endpoint);
     row.subs.push(sub);
     if (row.subs.length > 5) row.subs = row.subs.slice(-5);
     pushByEmail[email] = row;
     savePush();
     return send(res, 200, { ok: true, email, hora: row.hora, devices: row.subs.length });
+  }
+
+  // Autoteste do próprio membro (após inscrever) — rate limit simples
+  if (url.pathname === '/api/push/ping' && req.method === 'POST') {
+    const body = await readBody(req);
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!isValidEmail(email)) return send(res, 400, { ok: false, error: 'email_invalido' });
+    const row = pushByEmail[email];
+    if (!row || !row.subs || !row.subs.length) {
+      return send(res, 404, { ok: false, error: 'no_subscription' });
+    }
+    const now = Date.now();
+    if (row.lastPing && now - row.lastPing < 45_000) {
+      return send(res, 429, { ok: false, error: 'rate_limit' });
+    }
+    row.lastPing = now;
+    pushByEmail[email] = row;
+    savePush();
+    const result = await sendPushToEmail(email, {
+      titulo: 'Hora da oração',
+      corpo: 'Chegou o momento da sua madrugada. Que a paz do Senhor esteja com você.',
+      url: './novena.html',
+      tag: 'amens-teste'
+    });
+    return send(res, result.ok ? 200 : 404, { ok: result.ok, ...result, email });
+  }
+
+  if (url.pathname === '/api/push/status' && req.method === 'GET') {
+    if (!adminOk(req, url)) return send(res, 401, { ok: false, error: 'unauthorized' });
+    const email = String(url.searchParams.get('email') || '').trim().toLowerCase();
+    if (email) {
+      const row = pushByEmail[email];
+      return send(res, 200, {
+        ok: true,
+        email,
+        subscribed: !!(row && row.subs && row.subs.length),
+        devices: row?.subs?.length || 0,
+        hora: row?.hora || null,
+        updatedAt: row?.updatedAt || null
+      });
+    }
+    const list = Object.values(pushByEmail).map((r) => ({
+      email: r.email,
+      devices: (r.subs || []).length,
+      hora: r.hora || PUSH_HORA_PADRAO,
+      updatedAt: r.updatedAt || 0
+    }));
+    return send(res, 200, { ok: true, total: list.length, list: list.slice(0, 200) });
   }
 
   if (url.pathname === '/api/push/send' && req.method === 'POST') {
@@ -919,9 +969,9 @@ async function handleApi(req, res, url) {
     const email = String(body.email || '').trim().toLowerCase();
     if (!isValidEmail(email)) return send(res, 400, { ok: false, error: 'email_invalido' });
     const result = await sendPushToEmail(email, {
-      titulo: String(body.titulo || '7 Améns · Teste').slice(0, 80),
-      corpo: String(body.corpo || 'Notificação push de teste do app.').slice(0, 180),
-      url: String(body.url || './index.html').slice(0, 120),
+      titulo: String(body.titulo || 'Hora da oração').slice(0, 80),
+      corpo: String(body.corpo || 'Chegou o momento da sua madrugada. Que a paz do Senhor esteja com você.').slice(0, 180),
+      url: String(body.url || './novena.html').slice(0, 120),
       tag: 'amens-teste'
     });
     return send(res, result.ok ? 200 : 404, { ok: result.ok, ...result, email });

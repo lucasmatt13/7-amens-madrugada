@@ -1,5 +1,5 @@
 /* Service Worker — 7 Améns da Madrugada */
-const VERSION = 'amens-v27';
+const VERSION = 'amens-v28';
 const SHELL = [
   './',
   './index.html',
@@ -130,33 +130,44 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('push', (event) => {
   let data = {
-    titulo: '7 Améns da Madrugada',
-    corpo: 'Chegou o momento da sua oração.',
-    url: './index.html'
+    titulo: 'Hora da oração',
+    corpo: 'Chegou o momento da sua madrugada. Que a paz do Senhor esteja com você.',
+    url: './novena.html'
   };
   try {
-    if (event.data) data = { ...data, ...event.data.json() };
-  } catch (_) {}
+    if (event.data) {
+      const parsed = event.data.json();
+      data = { ...data, ...parsed };
+    }
+  } catch (_) {
+    try {
+      const txt = event.data && event.data.text();
+      if (txt) data.corpo = String(txt).slice(0, 180);
+    } catch (_) {}
+  }
+  const origin = self.registration.scope;
   event.waitUntil(
-    self.registration.showNotification(data.titulo || '7 Améns da Madrugada', {
+    self.registration.showNotification(data.titulo || 'Hora da oração', {
       body: data.corpo || '',
-      icon: './assets/images/icon-192.png',
-      badge: './assets/images/icon-96.png',
+      icon: origin + 'assets/images/icon-192.png',
+      badge: origin + 'assets/images/icon-96.png',
       tag: data.tag || 'amens-push',
       renotify: true,
-      data: { url: data.url || './index.html' }
+      requireInteraction: false,
+      data: { url: data.url || './novena.html' }
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || './index.html';
+  let target = (event.notification.data && event.notification.data.url) || './novena.html';
+  try { target = new URL(target, self.registration.scope).href; } catch (_) {}
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const client of list) {
         if ('focus' in client) {
-          client.navigate(target);
+          if (client.navigate) client.navigate(target);
           return client.focus();
         }
       }

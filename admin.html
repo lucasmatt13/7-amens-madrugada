@@ -226,6 +226,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
           <input id="push-email" type="email" placeholder="email@exemplo.com" autocomplete="off">
           <div class="admin-actions">
             <button type="button" id="btn-push-test">Disparar push de teste</button>
+            <button type="button" class="ghost" id="btn-push-status">Ver se está inscrito</button>
           </div>
           <p class="admin-status" id="push-status"></p>
         </div>
@@ -333,7 +334,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 </div>
 
 <script src="js/mensagens.js"></script>
-<script src="js/notificacoes.js"></script>
+<script src="js/notificacoes.js?v=3"></script>
 <script>
   const KEY_FLAG = 'amens-admin';
   const KEY_SECRET = 'amens-admin-key';
@@ -861,13 +862,31 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       const j = await r.json();
       if (!j.ok) {
         status.textContent = j.error === 'no_subscription'
-          ? 'Esse e-mail ainda não ativou o push no app. Abra o app, permita notificações e salve o lembrete.'
+          ? 'Esse e-mail ainda não ativou o push no app. Abra o app instalado → Mais → Ativar e testar agora.'
           : ('Falha: ' + (j.error || r.status));
         return;
       }
       status.textContent = 'Push enviado (' + j.sent + ' aparelho(s)).';
     } catch {
       status.textContent = 'Não foi possível enviar o push.';
+    }
+  });
+
+  document.getElementById('btn-push-status').addEventListener('click', async () => {
+    const email = String(document.getElementById('push-email').value || document.getElementById('unlock-email').value || '').trim().toLowerCase();
+    const status = document.getElementById('push-status');
+    if (!email) {
+      status.textContent = 'Informe o e-mail.';
+      return;
+    }
+    try {
+      const r = await fetch(withKey('/api/push/status?email=' + encodeURIComponent(email)), { cache: 'no-store' });
+      const j = await r.json();
+      status.textContent = j.subscribed
+        ? (`Inscrito: ${j.devices} aparelho(s) · horário ${j.hora}`)
+        : 'Ainda sem inscrição push neste e-mail.';
+    } catch {
+      status.textContent = 'Falha ao consultar.';
     }
   });
   const supportReplyEl = document.getElementById('support-reply');

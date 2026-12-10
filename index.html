@@ -139,7 +139,8 @@
 
 <script src="js/mensagens.js"></script>
 <script src="js/progresso.js?v=2"></script>
-<script src="js/notificacoes.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/notificacoes.js?v=3"></script>
 <script>
   function saudacaoHora() {
     const h = new Date().getHours();
@@ -185,19 +186,15 @@
 
     document.getElementById('bell-ativar').addEventListener('click', async () => {
       if (!window.NOTIF) return;
-      const p = await NOTIF.pedirPermissao();
-      if (p === 'granted') {
-        const hora = cfg.hora || '07:00';
-        NOTIF.salvarCfg({ ativo: true, hora, tipo: 'lembrete', em: Date.now() });
-        const push = await NOTIF.registrarPush(hora);
-        texto.textContent = push.ok
-          ? ('Pronto! Push ativo às ' + hora + '.')
-          : ('Avisos liberados. Lembrete às ' + hora + '.');
-        dot.hidden = true;
-      } else if (p === 'denied') {
+      texto.textContent = 'Ativando…';
+      const hora = cfg.hora || '07:00';
+      const r = await NOTIF.ativarCompleto(hora);
+      texto.textContent = r.message || (r.ok ? 'Pronto!' : 'Não foi possível ativar.');
+      if (r.ok) dot.hidden = true;
+      if (r.error === 'ios_install') {
+        setTimeout(() => { location.href = 'tutorial.html'; }, 1400);
+      } else if (r.error === 'denied') {
         texto.textContent = 'Está bloqueado. Libere em Ajustes / Configurações do celular.';
-      } else {
-        texto.textContent = 'Este navegador não envia notificações. Instale o app pelo tutorial.';
       }
     });
 
@@ -256,7 +253,6 @@
 </script>
 <script src="js/app.js?v=2"></script>
 <script src="js/nav.js"></script>
-<script src="js/pwa.js"></script>
 <script src="js/onboarding.js"></script>
 <script src="js/support.js?v=20" defer></script>
 </body>
