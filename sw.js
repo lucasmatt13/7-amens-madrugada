@@ -1,5 +1,5 @@
 /* Service Worker — 7 Améns da Madrugada */
-const VERSION = 'amens-v29';
+const VERSION = 'amens-v30';
 const SHELL = [
   './',
   './index.html',
@@ -82,11 +82,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Mídia grande: network-first, sem poluir o cache do shell
-  if (/\.(mp4|mp3|pdf)(\?|$)/i.test(url.pathname)) {
-    event.respondWith(
-      fetch(req).catch(() => caches.match(req))
-    );
+  // NÃO interceptar mídia / Range: no iPhone (Safari/PWA) o SW quebra
+  // streaming com bytes=0-1 e o vídeo fica no spinner para sempre.
+  if (req.headers.has('range') || /\.(mp4|mp3|m4a|wav|pdf)(\?|$)/i.test(url.pathname)) {
     return;
   }
 

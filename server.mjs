@@ -1047,18 +1047,20 @@ function serveStatic(req, res, url) {
   const cache = (base === 'sw.js' || base.endsWith('.webmanifest'))
     ? 'no-cache, no-store, must-revalidate'
     : (/\.(mp3|mp4)$/i.test(file)
-      ? 'public, max-age=86400, immutable'
+      ? 'public, max-age=3600'
       : (/\.(css|js|woff2|png|jpg|jpeg|svg|webp|pdf)$/i.test(file)
         ? 'public, max-age=604800'
         : 'no-cache'));
 
   const total = stat.size;
   const isMedia = /\.(mp4|mp3|pdf|woff2)$/i.test(file);
+  const etag = '"' + total.toString(16) + '-' + Number(stat.mtimeMs).toString(16) + '"';
   const headers = {
     'Content-Type': type,
     'Cache-Control': cache,
     'Accept-Ranges': 'bytes',
-    'Content-Length': String(total)
+    'Content-Length': String(total),
+    ETag: etag
   };
 
   // HEAD: só metadados (iOS precisa de Content-Length + Accept-Ranges)
@@ -1075,7 +1077,8 @@ function serveStatic(req, res, url) {
     if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= total) {
       res.writeHead(416, {
         'Content-Range': `bytes */${total}`,
-        'Accept-Ranges': 'bytes'
+        'Accept-Ranges': 'bytes',
+        ETag: etag
       });
       return res.end();
     }
@@ -1086,7 +1089,8 @@ function serveStatic(req, res, url) {
       'Cache-Control': cache,
       'Accept-Ranges': 'bytes',
       'Content-Range': `bytes ${start}-${end}/${total}`,
-      'Content-Length': String(chunk)
+      'Content-Length': String(chunk),
+      ETag: etag
     });
     return fs.createReadStream(file, { start, end }).pipe(res);
   }

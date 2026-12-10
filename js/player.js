@@ -108,13 +108,18 @@
       }, 280);
     }
 
+    function absSrc(raw) {
+      try { return new URL(raw, location.href).href; } catch (_) { return raw; }
+    }
+
     function startStream() {
       if (started) return;
       started = true;
       playWanted = true;
       v.preload = 'auto';
-      if (v.getAttribute('src') !== src) {
-        v.src = src;
+      const abs = absSrc(src);
+      if (v.getAttribute('src') !== abs && v.src !== abs) {
+        v.src = abs;
         try { v.load(); } catch (_) {}
       }
       waitingForBuffer = true;
@@ -175,10 +180,7 @@
         }, 180);
       };
 
-      // Garante URL absoluta (evita path quebrado em PWA instalada)
-      const abs = (() => {
-        try { return new URL(src, location.href).href; } catch (_) { return src; }
-      })();
+      const abs = absSrc(src);
 
       if (!started || !v.src) {
         started = true;
@@ -203,6 +205,18 @@
         setTimeout(playNow, 800);
       }
     }
+
+    let retried = false;
+    v.addEventListener('error', () => {
+      if (retried || !src) return;
+      retried = true;
+      const bust = absSrc(src) + (String(src).includes('?') ? '&' : '?') + 'r=' + Date.now();
+      waitingForBuffer = true;
+      esp(1);
+      v.src = bust;
+      try { v.load(); } catch (_) {}
+      if (playWanted) tryPlay();
+    });
 
     c.addEventListener('click', (ev) => {
       ev.preventDefault();

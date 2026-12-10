@@ -8,7 +8,7 @@ const DIAS = {
     kicker: '7 Améns da Madrugada · Comece Aqui',
     videoId: '',
     videoEmbed: {
-      html: '<div class="svp" data-src="assets/video/dia-0.mp4?v=26" data-poster="assets/video/dia-0.jpg?v=26"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
+      html: '<div class="svp" data-src="assets/video/dia-0.mp4?v=30" data-poster="assets/video/dia-0.jpg?v=30"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
       scriptSrc: ''
     },
     materialPdf: 'assets/pdfs/7-amens-comece-aqui-premium-revisado.pdf',
@@ -87,7 +87,7 @@ const DIAS = {
     kicker: '7 Améns da Madrugada · Dia 01',
     videoId: '',
     videoEmbed: {
-      html: '<div class="svp" data-src="assets/video/dia-1.mp4?v=26" data-poster="assets/video/dia-1.jpg?v=26"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
+      html: '<div class="svp" data-src="assets/video/dia-1.mp4?v=30" data-poster="assets/video/dia-1.jpg?v=30"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
       scriptSrc: ''
     },
     materialPdf: 'assets/pdfs/dia-01-material-apoio.pdf',
@@ -132,7 +132,7 @@ const DIAS = {
     kicker: '7 Améns da Madrugada · Dia 02',
     videoId: '',
     videoEmbed: {
-      html: '<div class="svp" data-src="assets/video/dia-2.mp4?v=26" data-poster="assets/video/dia-2.jpg?v=26"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
+      html: '<div class="svp" data-src="assets/video/dia-2.mp4?v=30" data-poster="assets/video/dia-2.jpg?v=30"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
       scriptSrc: ''
     },
     materialPdf: 'assets/pdfs/dia-02-material-apoio.pdf',
@@ -174,7 +174,7 @@ const DIAS = {
     kicker: '7 Améns da Madrugada · Dia 03',
     videoId: '',
     videoEmbed: {
-      html: '<div class="svp" data-src="assets/video/dia-3.mp4?v=26" data-poster="assets/video/dia-3.jpg?v=26"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
+      html: '<div class="svp" data-src="assets/video/dia-3.mp4?v=30" data-poster="assets/video/dia-3.jpg?v=30"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
       scriptSrc: ''
     },
     doacaoDelaySegundos: 554,
@@ -218,7 +218,7 @@ const DIAS = {
     kicker: '7 Améns da Madrugada · Dia 04',
     videoId: '',
     videoEmbed: {
-      html: '<div class="svp" data-src="assets/video/dia-4.mp4?v=26" data-poster="assets/video/dia-4.jpg?v=26"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
+      html: '<div class="svp" data-src="assets/video/dia-4.mp4?v=30" data-poster="assets/video/dia-4.jpg?v=30"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
       scriptSrc: ''
     },
     materialPdf: 'assets/pdfs/dia-04-material-apoio.pdf',
@@ -260,7 +260,7 @@ const DIAS = {
     kicker: '7 Améns da Madrugada · Dia 05',
     videoId: '',
     videoEmbed: {
-      html: '<div class="svp" data-src="assets/video/dia-5.mp4?v=26" data-poster="assets/video/dia-5.jpg?v=26"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
+      html: '<div class="svp" data-src="assets/video/dia-5.mp4?v=30" data-poster="assets/video/dia-5.jpg?v=30"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
       scriptSrc: ''
     },
     materialPdf: 'assets/pdfs/dia-05-material-apoio.pdf',
@@ -303,7 +303,7 @@ const DIAS = {
     kicker: '7 Améns da Madrugada · Dia 06',
     videoId: '',
     videoEmbed: {
-      html: '<div class="svp" data-src="assets/video/dia-6.mp4?v=26" data-poster="assets/video/dia-6.jpg?v=26"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
+      html: '<div class="svp" data-src="assets/video/dia-6.mp4?v=30" data-poster="assets/video/dia-6.jpg?v=30"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
       scriptSrc: ''
     },
     materialPdf: 'assets/pdfs/dia-06-material-apoio.pdf',
@@ -342,7 +342,7 @@ const DIAS = {
     kicker: '7 Améns da Madrugada · Dia 07',
     videoId: '',
     videoEmbed: {
-      html: '<div class="svp" data-src="assets/video/dia-7.mp4?v=26" data-poster="assets/video/dia-7.jpg?v=26"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
+      html: '<div class="svp" data-src="assets/video/dia-7.mp4?v=30" data-poster="assets/video/dia-7.jpg?v=30"><video class="svp-v" preload="metadata" playsinline webkit-playsinline muted></video><button class="svp-cover" type="button" aria-label="Ouvir do início"><span class="svp-peace">Que a paz do Senhor esteja com você</span><span class="svp-hint">Toque para ouvir com áudio</span><span class="svp-cta"><span class="svp-tri"></span>Ouvir do início</span></button><button class="svp-tap" type="button" aria-label="Pausar ou continuar"></button><div class="svp-bar"><i></i></div><div class="svp-car" aria-hidden="true"></div></div>',
       scriptSrc: ''
     },
     materialPdf: 'assets/pdfs/dia-07-material-apoio.pdf',
