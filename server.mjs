@@ -942,6 +942,7 @@ function serveStatic(req, res, url) {
     return send(res, 404, 'Not found', 'text/plain');
   }
 
+  const stat = fs.statSync(file);
   const type = contentType(file);
   const base = path.basename(file).toLowerCase();
   // sw.js NÃO pode cair na regra geral de .js (senão fica 7 dias em cache e trava o app)
@@ -951,7 +952,46 @@ function serveStatic(req, res, url) {
       ? 'public, max-age=604800'
       : 'no-cache');
 
-  res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache });
+  const total = stat.size;
+  const isMedia = /\.(mp4|mp3|pdf|woff2)$/i.test(file);
+  const headers = {
+    'Content-Type': type,
+    'Cache-Control': cache,
+    'Accept-Ranges': 'bytes',
+    'Content-Length': String(total)
+  };
+
+  // HEAD: só metadados (iOS precisa de Content-Length + Accept-Ranges)
+  if (req.method === 'HEAD') {
+    res.writeHead(200, headers);
+    return res.end();
+  }
+
+  const range = String(req.headers.range || '');
+  if (isMedia && /^bytes=\d*-\d*$/i.test(range)) {
+    const m = /^bytes=(\d*)-(\d*)$/i.exec(range);
+    let start = m[1] ? parseInt(m[1], 10) : 0;
+    let end = m[2] ? parseInt(m[2], 10) : (total - 1);
+    if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= total) {
+      res.writeHead(416, {
+        'Content-Range': `bytes */${total}`,
+        'Accept-Ranges': 'bytes'
+      });
+      return res.end();
+    }
+    end = Math.min(end, total - 1);
+    const chunk = end - start + 1;
+    res.writeHead(206, {
+      'Content-Type': type,
+      'Cache-Control': cache,
+      'Accept-Ranges': 'bytes',
+      'Content-Range': `bytes ${start}-${end}/${total}`,
+      'Content-Length': String(chunk)
+    });
+    return fs.createReadStream(file, { start, end }).pipe(res);
+  }
+
+  res.writeHead(200, headers);
   fs.createReadStream(file).pipe(res);
 }
 

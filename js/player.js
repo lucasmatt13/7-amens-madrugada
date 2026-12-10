@@ -2,8 +2,8 @@
   'use strict';
 
   const STYLE_ID = 'svp-style';
-  const BUFFER_TARGET = 2.5;
-  const BUFFER_RESUME = 1.2;
+  const BUFFER_TARGET = 1.0;
+  const BUFFER_RESUME = 0.4;
 
   if (!document.getElementById(STYLE_ID)) {
     const style = document.createElement('style');
@@ -78,7 +78,9 @@
     function tryPlay() {
       if (!playWanted) return;
       const ahead = bufferedAhead(v);
-      if (v.readyState < 2 || ahead < (waitingForBuffer ? BUFFER_RESUME : 0.35)) {
+      const need = waitingForBuffer ? BUFFER_RESUME : 0.2;
+      // readyState>=2 (HAVE_CURRENT_DATA) já basta no iOS; não exigir buffer longo
+      if (v.readyState < 2 && ahead < need) {
         waitingForBuffer = true;
         esp(1);
         return;
@@ -147,6 +149,7 @@
 
       const playNow = () => {
         waitingForBuffer = false;
+        esp(0);
         const p = v.play();
         if (p && p.catch) p.catch(() => tryPlay());
         else tryPlay();
@@ -172,13 +175,33 @@
         }, 180);
       };
 
+      // Garante URL absoluta (evita path quebrado em PWA instalada)
+      const abs = (() => {
+        try { return new URL(src, location.href).href; } catch (_) { return src; }
+      })();
+
       if (!started || !v.src) {
-        startStream();
+        started = true;
+        v.preload = 'auto';
+        v.src = abs;
+        try { v.load(); } catch (_) {}
         v.addEventListener('loadedmetadata', seekZero, { once: true });
+        v.addEventListener('canplay', playNow, { once: true });
+        setTimeout(playNow, 800);
+        return;
+      }
+      if (v.getAttribute('src') !== abs && v.src !== abs) {
+        v.src = abs;
+        try { v.load(); } catch (_) {}
+        v.addEventListener('loadedmetadata', seekZero, { once: true });
+        setTimeout(playNow, 800);
         return;
       }
       if (v.readyState >= 1) seekZero();
-      else v.addEventListener('loadedmetadata', seekZero, { once: true });
+      else {
+        v.addEventListener('loadedmetadata', seekZero, { once: true });
+        setTimeout(playNow, 800);
+      }
     }
 
     c.addEventListener('click', (ev) => {
@@ -221,9 +244,14 @@
     });
     let nearEndSent = false;
     v.addEventListener('timeupdate', () => {
-      if (waitingForBuffer) return;
+      if (waitingForBuffer) {
+        // se já tem dado suficiente, tenta sair do spinner
+        if (v.readyState >= 2 || bufferedAhead(v) >= BUFFER_RESUME) tryPlay();
+        return;
+      }
       const ahead = bufferedAhead(v);
-      if (ahead < 0.35 && !v.paused && v.readyState < 4) {
+      // só pausa por buffer se realmente ficou sem dados (readyState < 2)
+      if (ahead < 0.15 && !v.paused && v.readyState < 2) {
         waitingForBuffer = true;
         try { v.pause(); } catch (_) {}
         esp(1);
