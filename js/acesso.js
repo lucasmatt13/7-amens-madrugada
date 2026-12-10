@@ -88,7 +88,11 @@ body.amens-locked{overflow:hidden}
       try { local = JSON.parse(localStorage.getItem('amens-progresso-v1') || '{}') || {}; } catch {}
       const remoteAt = Date.parse(remote.atualizadoEm || 0) || 0;
       const localAt = Date.parse(local.atualizadoEm || 0) || 0;
-      if (remoteAt >= localAt) {
+      const countDias = (p) => Object.keys((p && p.dias) || {}).length;
+      const remoteN = countDias(remote);
+      const localN = countDias(local);
+      // Prefere o remoto se for mais novo OU se o admin liberou mais dias (migração)
+      if (remoteAt >= localAt || remoteN > localN || remote.nota === 'admin-unlock' || remote.nota === 'migracao-suporte') {
         localStorage.setItem('amens-progresso-v1', JSON.stringify(remote));
       } else if (local.dias) {
         await fetch('/api/progress', {
