@@ -42,7 +42,7 @@
       <p class="subtext" style="color:var(--painel-suave);">Receba um aviso no horário que você escolheu para rezar.</p>
       <label for="lembrete-hora">Horário</label>
       <div class="lembrete-row">
-        <input id="lembrete-hora" type="time" value="04:30">
+        <input id="lembrete-hora" type="time" value="07:00">
       </div>
       <button type="button" id="lembrete-salvar">Ativar lembrete</button>
       <p class="lembrete-status" id="lembrete-status" role="status"></p>
@@ -181,7 +181,7 @@
   if (cfg.ativo) status.textContent = 'Lembrete ativo para ' + cfg.hora + ' (' + (cfg.tipo || 'salmo') + ').';
 
   document.getElementById('lembrete-salvar').addEventListener('click', async () => {
-    const hora = horaInput.value || '04:30';
+    const hora = horaInput.value || '07:00';
     const p = await NOTIF.pedirPermissao();
     if (p !== 'granted') {
       status.textContent = p === 'unsupported'
@@ -190,7 +190,11 @@
       return;
     }
     NOTIF.salvarCfg({ ativo: true, hora, tipo: 'lembrete', em: Date.now() });
-    status.textContent = 'Lembrete salvo para ' + hora + '. Funciona melhor com o app instalado.';
+    status.textContent = 'Salvando push no servidor…';
+    const push = await NOTIF.registrarPush(hora);
+    status.textContent = push.ok
+      ? ('Lembrete push ativo às ' + hora + ' neste e-mail.')
+      : ('Lembrete local às ' + hora + '. Abra de novo o app instalado para ativar o push.');
   });
 </script>
 <script src="js/app.js"></script>

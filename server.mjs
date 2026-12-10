@@ -2,6 +2,7 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import webpush from 'web-push';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, 'public');
@@ -11,14 +12,24 @@ const STATS_FILE = path.join(__dirname, 'data', 'stats.json');
 const EMAILS_FILE = path.join(__dirname, 'data', 'emails.json');
 const SUPPORT_FILE = path.join(__dirname, 'data', 'support.json');
 const PROGRESS_FILE = path.join(__dirname, 'data', 'progress.json');
+const PUSH_FILE = path.join(__dirname, 'data', 'push.json');
 const ADMIN_KEY = process.env.ADMIN_KEY || 'Senha2020@';
 const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || 'admin@admin.com').trim().toLowerCase();
+const VAPID_PUBLIC = String(process.env.VAPID_PUBLIC_KEY || '').trim();
+const VAPID_PRIVATE = String(process.env.VAPID_PRIVATE_KEY || '').trim();
+const VAPID_SUBJECT = String(process.env.VAPID_SUBJECT || 'mailto:suporte@poderdaoracao.com').trim();
+const PUSH_HORA_PADRAO = String(process.env.PUSH_HORA || '07:00').trim() || '07:00';
+
+if (VAPID_PUBLIC && VAPID_PRIVATE) {
+  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
+}
 
 const online = new Map();
 let stats = loadStats();
 let emails = loadEmails();
 let support = loadSupport();
 let progressByEmail = loadProgress();
+let pushByEmail = loadPush();
 const installIds = new Set(stats.installIds || []);
 
 function loadEmails() {
@@ -28,6 +39,93 @@ function loadEmails() {
   } catch {
     return [];
   }
+}
+
+function loadPush() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(PUSH_FILE, 'utf8'));
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function savePush() {
+  try {
+    fs.mkdirSync(path.dirname(PUSH_FILE), { recursive: true });
+    fs.writeFileSync(PUSH_FILE, JSON.stringify(pushByEmail));
+  } catch {}
+}
+
+function brasilParts(d = new Date()) {
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(d).filter((p) => p.type !== 'literal').map((p) => [p.type, p.value]));
+  return {
+    dayKey: `${parts.year}-${parts.month}-${parts.day}`,
+    hora: `${parts.hour}:${parts.minute}`
+  };
+}
+
+async function sendPushToEmail(email, payload) {
+  const row = pushByEmail[email];
+  if (!row || !Array.isArray(row.subs) || !row.subs.length) {
+    return { ok: false, error: 'no_subscription', sent: 0 };
+  }
+  if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
+    return { ok: false, error: 'vapid_missing', sent: 0 };
+  }
+  const body = JSON.stringify({
+    titulo: payload.titulo || '7 Améns da Madrugada',
+    corpo: payload.corpo || '',
+    url: payload.url || './index.html',
+    tag: payload.tag || 'amens-push'
+  });
+  const kept = [];
+  let sent = 0;
+  for (const sub of row.subs) {
+    try {
+      await webpush.sendNotification(sub, body);
+      kept.push(sub);
+      sent++;
+    } catch (err) {
+      const code = err && (err.statusCode || err.status);
+      if (code !== 404 && code !== 410) kept.push(sub);
+    }
+  }
+  row.subs = kept;
+  row.updatedAt = Date.now();
+  pushByEmail[email] = row;
+  savePush();
+  return { ok: sent > 0, sent, remaining: kept.length };
+}
+
+async function dispararLembreteDiario() {
+  const { dayKey, hora } = brasilParts();
+  const payload = {
+    titulo: 'Hora da oração',
+    corpo: 'Chegou o momento da sua madrugada. Que a paz do Senhor esteja com você.',
+    url: './novena.html',
+    tag: 'amens-lembrete-diario'
+  };
+  let mudou = false;
+  for (const email of Object.keys(pushByEmail)) {
+    const pref = String(pushByEmail[email].hora || PUSH_HORA_PADRAO).slice(0, 5);
+    if (hora !== pref) continue;
+    const chave = `${dayKey}:${pref}`;
+    if (pushByEmail[email].lastDaily === chave) continue;
+    pushByEmail[email].lastDaily = chave;
+    mudou = true;
+    await sendPushToEmail(email, payload);
+  }
+  if (mudou) savePush();
 }
 
 function saveEmails() {
@@ -789,6 +887,46 @@ async function handleApi(req, res, url) {
     return send(res, 200, { ok: true });
   }
 
+  if (url.pathname === '/api/push/vapid' && req.method === 'GET') {
+    if (!VAPID_PUBLIC) return send(res, 503, { ok: false, error: 'vapid_missing' });
+    return send(res, 200, { ok: true, publicKey: VAPID_PUBLIC });
+  }
+
+  if (url.pathname === '/api/push/subscribe' && req.method === 'POST') {
+    const body = await readBody(req);
+    const email = String(body.email || '').trim().toLowerCase();
+    const sub = body.subscription;
+    const hora = String(body.hora || PUSH_HORA_PADRAO).slice(0, 5);
+    if (!isValidEmail(email) || !sub || !sub.endpoint) {
+      return send(res, 400, { ok: false, error: 'invalid' });
+    }
+    const row = pushByEmail[email] || { email, subs: [], hora: PUSH_HORA_PADRAO, updatedAt: 0 };
+    row.hora = /^\d{2}:\d{2}$/.test(hora) ? hora : PUSH_HORA_PADRAO;
+    row.updatedAt = Date.now();
+    row.subs = (row.subs || []).filter((s) => s && s.endpoint && s.endpoint !== sub.endpoint);
+    row.subs.push(sub);
+    if (row.subs.length > 5) row.subs = row.subs.slice(-5);
+    pushByEmail[email] = row;
+    savePush();
+    return send(res, 200, { ok: true, email, hora: row.hora, devices: row.subs.length });
+  }
+
+  if (url.pathname === '/api/push/send' && req.method === 'POST') {
+    const body = await readBody(req);
+    if (!adminOk(req, url) && body.key !== ADMIN_KEY) {
+      return send(res, 401, { ok: false, error: 'unauthorized' });
+    }
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!isValidEmail(email)) return send(res, 400, { ok: false, error: 'email_invalido' });
+    const result = await sendPushToEmail(email, {
+      titulo: String(body.titulo || '7 Améns · Teste').slice(0, 80),
+      corpo: String(body.corpo || 'Notificação push de teste do app.').slice(0, 180),
+      url: String(body.url || './index.html').slice(0, 120),
+      tag: 'amens-teste'
+    });
+    return send(res, result.ok ? 200 : 404, { ok: result.ok, ...result, email });
+  }
+
   return send(res, 404, { ok: false, error: 'not_found' });
 }
 
@@ -834,4 +972,5 @@ server.listen(PORT, () => {
 setInterval(() => {
   pruneOnline();
   saveStats();
-}, 60_000);
+  dispararLembreteDiario().catch(() => {});
+}, 30_000);

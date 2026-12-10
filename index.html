@@ -187,9 +187,12 @@
       if (!window.NOTIF) return;
       const p = await NOTIF.pedirPermissao();
       if (p === 'granted') {
-        const hora = cfg.hora || '04:30';
+        const hora = cfg.hora || '07:00';
         NOTIF.salvarCfg({ ativo: true, hora, tipo: 'lembrete', em: Date.now() });
-        texto.textContent = 'Pronto! Avisos liberados. Lembrete às ' + hora + '.';
+        const push = await NOTIF.registrarPush(hora);
+        texto.textContent = push.ok
+          ? ('Pronto! Push ativo às ' + hora + '.')
+          : ('Avisos liberados. Lembrete às ' + hora + '.');
         dot.hidden = true;
       } else if (p === 'denied') {
         texto.textContent = 'Está bloqueado. Libere em Ajustes / Configurações do celular.';

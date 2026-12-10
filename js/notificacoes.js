@@ -21,11 +21,68 @@
     try { localStorage.setItem(BROADCAST_KEY, JSON.stringify(msg)); } catch {}
   }
 
+  function emailAtual() {
+    try {
+      if (window.ACESSO && window.ACESSO.getEmail) return window.ACESSO.getEmail() || '';
+      return (localStorage.getItem('amens-email-v1') || '').trim().toLowerCase();
+    } catch {
+      return '';
+    }
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
   async function pedirPermissao() {
     if (!('Notification' in window)) return 'unsupported';
     if (Notification.permission === 'granted') return 'granted';
     if (Notification.permission === 'denied') return 'denied';
     return Notification.requestPermission();
+  }
+
+  async function registrarPush(hora) {
+    const email = emailAtual();
+    if (!email) return { ok: false, error: 'no_email' };
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      return { ok: false, error: 'unsupported' };
+    }
+    const perm = await pedirPermissao();
+    if (perm !== 'granted') return { ok: false, error: perm };
+
+    try {
+      const vapid = await fetch('/api/push/vapid', { cache: 'no-store' }).then((r) => r.json());
+      if (!vapid || !vapid.ok || !vapid.publicKey) return { ok: false, error: 'vapid_missing' };
+
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapid.publicKey)
+        });
+      }
+
+      const cfgHora = String(hora || lerCfg().hora || '07:00').slice(0, 5);
+      const r = await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          hora: cfgHora,
+          subscription: sub.toJSON()
+        })
+      });
+      const j = await r.json().catch(() => ({}));
+      return { ok: !!j.ok, ...j };
+    } catch (err) {
+      return { ok: false, error: 'subscribe_fail' };
+    }
   }
 
   async function mostrar({ titulo, corpo, url, tag }) {
@@ -160,6 +217,10 @@
     checarAgendamentos();
     clearInterval(window.__amensNotifTimer);
     window.__amensNotifTimer = setInterval(checarAgendamentos, 20000);
+    // registra push no servidor quando já tem e-mail + permissão
+    if (Notification.permission === 'granted' && emailAtual()) {
+      registrarPush().catch(() => {});
+    }
   }
 
   window.NOTIF = {
@@ -169,6 +230,7 @@
     notificarMensagem,
     notificarTeste,
     notificarCustom,
+    registrarPush,
     lerCfg,
     salvarCfg,
     lerBroadcast,

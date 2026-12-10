@@ -220,6 +220,16 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
           </div>
         </div>
         <div class="admin-card">
+          <h2>Push de teste por e-mail</h2>
+          <p class="admin-meta">Dispara notificação push no aparelho inscrito com aquele e-mail (precisa ter ativado o lembrete no app antes).</p>
+          <label for="push-email">E-mail do membro</label>
+          <input id="push-email" type="email" placeholder="email@exemplo.com" autocomplete="off">
+          <div class="admin-actions">
+            <button type="button" id="btn-push-test">Disparar push de teste</button>
+          </div>
+          <p class="admin-status" id="push-status"></p>
+        </div>
+        <div class="admin-card">
           <h2>Liberar progresso por e-mail</h2>
           <p class="admin-meta">Para quem veio do sistema antigo (parou no dia 3, 4, 5…). Marca os dias anteriores e deixa o membro no dia escolhido.</p>
           <label for="unlock-email">E-mail do membro</label>
@@ -270,7 +280,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
         <div class="admin-card">
           <h2>Lembrete automático</h2>
           <label for="hora">Horário</label>
-          <input id="hora" type="time" value="06:00">
+          <input id="hora" type="time" value="07:00">
           <label for="tipo">Conteúdo</label>
           <select id="tipo">
             <option value="salmo">Salmo do dia</option>
@@ -827,6 +837,39 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   document.getElementById('btn-support-refresh').addEventListener('click', () => carregarSuporte());
   document.getElementById('btn-support-close').addEventListener('click', encerrarSuporte);
   document.getElementById('btn-unlock-progress').addEventListener('click', liberarProgresso);
+  document.getElementById('btn-push-test').addEventListener('click', async () => {
+    const email = String(document.getElementById('push-email').value || document.getElementById('unlock-email').value || '').trim().toLowerCase();
+    const status = document.getElementById('push-status');
+    if (!email) {
+      status.textContent = 'Informe o e-mail.';
+      return;
+    }
+    status.textContent = 'Enviando push…';
+    try {
+      const key = adminKey();
+      const r = await fetch(withKey('/api/push/send'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          key,
+          titulo: 'Hora da oração',
+          corpo: 'Chegou o momento da sua madrugada. Que a paz do Senhor esteja com você.',
+          url: './novena.html'
+        })
+      });
+      const j = await r.json();
+      if (!j.ok) {
+        status.textContent = j.error === 'no_subscription'
+          ? 'Esse e-mail ainda não ativou o push no app. Abra o app, permita notificações e salve o lembrete.'
+          : ('Falha: ' + (j.error || r.status));
+        return;
+      }
+      status.textContent = 'Push enviado (' + j.sent + ' aparelho(s)).';
+    } catch {
+      status.textContent = 'Não foi possível enviar o push.';
+    }
+  });
   const supportReplyEl = document.getElementById('support-reply');
   supportReplyEl.addEventListener('input', () => {
     adminTyping = !!supportReplyEl.value.trim();
@@ -877,7 +920,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       document.getElementById('lembrete-status').textContent = 'Permissão necessária.';
       return;
     }
-    const hora = document.getElementById('hora').value || '06:00';
+    const hora = document.getElementById('hora').value || '07:00';
     const tipo = document.getElementById('tipo').value;
     NOTIF.salvarCfg({ ativo: true, hora, tipo, em: Date.now() });
     document.getElementById('lembrete-status').textContent = `Ativo às ${hora} (${tipo}).`;

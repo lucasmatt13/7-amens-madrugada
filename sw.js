@@ -1,5 +1,5 @@
 /* Service Worker — 7 Améns da Madrugada */
-const VERSION = 'amens-v24';
+const VERSION = 'amens-v25';
 const SHELL = [
   './',
   './index.html',
@@ -124,6 +124,27 @@ self.addEventListener('fetch', (event) => {
       }).catch(() => cached);
 
       return cached || network;
+    })
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let data = {
+    titulo: '7 Améns da Madrugada',
+    corpo: 'Chegou o momento da sua oração.',
+    url: './index.html'
+  };
+  try {
+    if (event.data) data = { ...data, ...event.data.json() };
+  } catch (_) {}
+  event.waitUntil(
+    self.registration.showNotification(data.titulo || '7 Améns da Madrugada', {
+      body: data.corpo || '',
+      icon: './assets/images/icon-192.png',
+      badge: './assets/images/icon-96.png',
+      tag: data.tag || 'amens-push',
+      renotify: true,
+      data: { url: data.url || './index.html' }
     })
   );
 });
