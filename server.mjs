@@ -153,6 +153,32 @@ function supportAutoReply(payload) {
     };
   }
 
+  const diaNum = msg.match(/\b(?:dia|madrugada|ora[cç][aã]o)\s*([1-7])\b/) ||
+    msg.match(/\b([1-7])(?:[ºªo])?\s*(?:dia|madrugada|ora[cç][aã]o)\b/);
+  const diaNome = msg.match(/\b(primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|quint[oa]|sext[oa]|s[eé]tim[oa])\s+(?:dia|madrugada|ora[cç][aã]o)/);
+  if (diaNum || diaNome || /n[aã]o (consigo|abre|abrir|entro|entrar).{0,40}(dia|madrugada|ora[cç])|sumiu o resto|onde parei|sem recome[cç]ar|ora[cç][aã]o\s*[1-7].{0,20}pdf/.test(msg)) {
+    let n = diaNum ? Number(diaNum[1]) : null;
+    if (!n && diaNome) {
+      const palavra = String(diaNome[1] || '').toLowerCase();
+      const mapa = {
+        primeira: 1, primeiro: 1, segunda: 2, segundo: 2, terceira: 3, terceiro: 3,
+        quarta: 4, quarto: 4, quinta: 5, quinto: 5, sexta: 6, sexto: 6,
+        sétima: 7, setima: 7, sétimo: 7, setimo: 7
+      };
+      n = mapa[palavra] || null;
+    }
+    const link = n ? (`dia.html?dia=${n}#dia=${n}`) : 'novena.html';
+    const label = n ? (`Abrir Dia ${n} agora`) : 'Abrir jornada completa';
+    return {
+      message: n
+        ? `Neste app os dias estão liberados. Para ir ao Dia ${n}:\n1) Abra “7 Orações Sagradas”\n2) Toque no Dia ${n}\n\nSe veio do sistema antigo, peça atendimento humano com seu e-mail que a equipe libera seu progresso.`
+        : 'Neste app você pode abrir qualquer dia em “7 Orações Sagradas”.\nSe veio do sistema antigo e o progresso não aparece, peça atendimento humano informando em qual dia parou — a equipe libera no seu e-mail.\n\nDica: use sempre o mesmo e-mail do acesso e atualize a página.',
+      links: [{ href: link, label }],
+      state: 'day_unlock',
+      showFollowUp: true
+    };
+  }
+
   if (/qual dia|que dia|perdi|progresso|continuei|continuar|marcar|conclu[ií]/.test(msg)) {
     return {
       message: 'Seu progresso fica salvo no e-mail de acesso. Na home, o card principal mostra o próximo dia. Também dá para abrir a Jornada e ver os dias liberados/concluídos.',
@@ -465,6 +491,38 @@ async function handleApi(req, res, url) {
       saveProgress();
     }
     return send(res, 200, { ok: true, email, progress: progressByEmail[email] });
+  }
+
+  // Admin: libera progresso até um dia (marca 0..dia-1 como feitos)
+  if (url.pathname === '/api/admin/progress' && req.method === 'POST') {
+    const body = await readBody(req);
+    if (!adminOk(req, url) && body.key !== ADMIN_KEY) {
+      return send(res, 401, { ok: false, error: 'unauthorized' });
+    }
+    const email = String(body.email || '').trim().toLowerCase();
+    const unlockUntil = Math.max(1, Math.min(7, Number(body.unlockUntilDay) || 0));
+    if (!isValidEmail(email) || !unlockUntil) {
+      return send(res, 400, { ok: false, error: 'invalid' });
+    }
+    const now = new Date().toISOString();
+    const dias = {};
+    for (let i = 0; i < unlockUntil; i++) {
+      dias[String(i)] = { feitoEm: now, count: 1, liberadoPor: 'admin' };
+    }
+    progressByEmail[email] = {
+      dias,
+      ultimoDia: unlockUntil - 1,
+      atualizadoEm: now,
+      nota: 'admin-unlock'
+    };
+    saveProgress();
+    return send(res, 200, {
+      ok: true,
+      email,
+      unlockUntilDay: unlockUntil,
+      progress: progressByEmail[email],
+      link: `dia.html?dia=${unlockUntil}#dia=${unlockUntil}`
+    });
   }
 
   if (url.pathname === '/api/emails' && req.method === 'GET') {
