@@ -3,6 +3,7 @@ FROM node:22-alpine
 WORKDIR /app
 
 COPY server.mjs ./
+COPY salmos.json ./
 COPY package-server.json ./package.json
 RUN npm install --omit=dev
 

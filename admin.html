@@ -281,7 +281,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
         <div class="admin-card">
           <h2>Lembrete automático</h2>
           <label for="hora">Horário</label>
-          <input id="hora" type="time" value="07:00">
+          <input id="hora" type="time" value="07:30">
           <label for="tipo">Conteúdo</label>
           <select id="tipo">
             <option value="salmo">Salmo do dia</option>
@@ -334,7 +334,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 </div>
 
 <script src="js/mensagens.js"></script>
-<script src="js/notificacoes.js?v=3"></script>
+<script src="js/notificacoes.js?v=4"></script>
 <script>
   const KEY_FLAG = 'amens-admin';
   const KEY_SECRET = 'amens-admin-key';
@@ -939,7 +939,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       document.getElementById('lembrete-status').textContent = 'Permissão necessária.';
       return;
     }
-    const hora = document.getElementById('hora').value || '07:00';
+    const hora = document.getElementById('hora').value || '07:30';
     const tipo = document.getElementById('tipo').value;
     NOTIF.salvarCfg({ ativo: true, hora, tipo, em: Date.now() });
     document.getElementById('lembrete-status').textContent = `Ativo às ${hora} (${tipo}).`;

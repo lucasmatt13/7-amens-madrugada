@@ -81,7 +81,7 @@
     return {
       email,
       perm,
-      hora: cfg.hora || '07:00',
+      hora: cfg.hora || '07:30',
       ativo: !!cfg.ativo,
       pushOk,
       supportPush,
@@ -160,7 +160,7 @@
         });
       }
 
-      const cfgHora = String(hora || lerCfg().hora || '07:00').slice(0, 5);
+      const cfgHora = String(hora || lerCfg().hora || '07:30').slice(0, 5);
       const r = await fetch('/api/push/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -220,7 +220,7 @@
   }
 
   async function ativarCompleto(hora) {
-    const cfgHora = String(hora || lerCfg().hora || '07:00').slice(0, 5);
+    const cfgHora = String(hora || lerCfg().hora || '07:30').slice(0, 5);
     const reg = await registrarPush(cfgHora, { force: false });
     if (!reg.ok) {
       // tenta 1x forçando nova inscrição
@@ -233,12 +233,13 @@
       }
     }
 
-    // feedback imediato no aparelho
+    // feedback imediato no aparelho (Salmo)
+    const salmo = salmoDeHoje();
     await mostrar({
-      titulo: 'Hora da oração',
-      corpo: 'Chegou o momento da sua madrugada. Que a paz do Senhor esteja com você.',
-      url: 'novena.html',
-      tag: 'amens-teste-local'
+      titulo: salmo ? ('Salmo do dia · ' + salmo.ref) : 'Salmo do dia',
+      corpo: salmo ? salmo.texto : 'Seu Salmo diário chegará todo dia às 07:30.',
+      url: 'index.html#mensagem',
+      tag: 'amens-salmo-local'
     });
 
     // tenta push real pelo servidor (funciona com app fechado)
@@ -248,8 +249,8 @@
       ...reg,
       pingOk: !!ping.ok,
       message: ping.ok
-        ? ('Pronto! Push ativo às ' + cfgHora + '. Enviamos um teste agora.')
-        : ('Lembrete local ativo às ' + cfgHora + '. Push no servidor: ' + (ping.error || 'pendente') + '.')
+        ? ('Pronto! Você receberá o Salmo do dia todo dia às 07:30.')
+        : ('Ativado. Push no servidor: ' + (ping.error || 'pendente') + '.')
     };
   }
 

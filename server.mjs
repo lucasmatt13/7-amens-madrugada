@@ -18,7 +18,15 @@ const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || 'admin@admin.com').trim().
 const VAPID_PUBLIC = String(process.env.VAPID_PUBLIC_KEY || '').trim();
 const VAPID_PRIVATE = String(process.env.VAPID_PRIVATE_KEY || '').trim();
 const VAPID_SUBJECT = String(process.env.VAPID_SUBJECT || 'mailto:suporte@poderdaoracao.com').trim();
-const PUSH_HORA_PADRAO = String(process.env.PUSH_HORA || '07:00').trim() || '07:00';
+const PUSH_HORA_PADRAO = String(process.env.PUSH_HORA || '07:30').trim() || '07:30';
+const SALMOS_FILE = path.join(__dirname, 'salmos.json');
+let SALMOS_DIA = [];
+try {
+  SALMOS_DIA = JSON.parse(fs.readFileSync(SALMOS_FILE, 'utf8'));
+  if (!Array.isArray(SALMOS_DIA)) SALMOS_DIA = [];
+} catch {
+  SALMOS_DIA = [];
+}
 
 if (VAPID_PUBLIC && VAPID_PRIVATE) {
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
@@ -107,21 +115,50 @@ async function sendPushToEmail(email, payload) {
   return { ok: sent > 0, sent, remaining: kept.length };
 }
 
-async function dispararLembreteDiario() {
-  const { dayKey, hora } = brasilParts();
-  const payload = {
-    titulo: 'Hora da oração',
-    corpo: 'Chegou o momento da sua madrugada. Que a paz do Senhor esteja com você.',
-    url: './novena.html',
-    tag: 'amens-lembrete-diario'
+function diaDoAnoUTC(d = new Date()) {
+  const start = Date.UTC(d.getUTCFullYear(), 0, 0);
+  const hoje = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return Math.floor((hoje - start) / 86400000);
+}
+
+function salmoDoDia() {
+  if (!SALMOS_DIA.length) {
+    return {
+      titulo: 'Salmo do dia',
+      corpo: 'Abra o app e leia o Salmo de hoje.',
+      ref: ''
+    };
+  }
+  const i = ((diaDoAnoUTC() - 1) % SALMOS_DIA.length + SALMOS_DIA.length) % SALMOS_DIA.length;
+  const s = SALMOS_DIA[i];
+  return {
+    titulo: 'Salmo do dia · ' + (s.ref || ''),
+    corpo: String(s.texto || '').slice(0, 160),
+    ref: s.ref || ''
   };
+}
+
+async function dispararSalmoDiario() {
+  const { dayKey, hora } = brasilParts();
+  // Disparo fixo às 07:30 (Brasília) para quem ativou push
+  if (hora !== PUSH_HORA_PADRAO.slice(0, 5)) return;
+
+  const salmo = salmoDoDia();
+  const payload = {
+    titulo: salmo.titulo,
+    corpo: salmo.corpo,
+    url: './index.html#mensagem',
+    tag: 'amens-salmo-diario'
+  };
+
   let mudou = false;
   for (const email of Object.keys(pushByEmail)) {
-    const pref = String(pushByEmail[email].hora || PUSH_HORA_PADRAO).slice(0, 5);
-    if (hora !== pref) continue;
-    const chave = `${dayKey}:${pref}`;
-    if (pushByEmail[email].lastDaily === chave) continue;
-    pushByEmail[email].lastDaily = chave;
+    const row = pushByEmail[email];
+    if (!row || !row.subs || !row.subs.length) continue;
+    const chave = `${dayKey}:salmo:${PUSH_HORA_PADRAO}`;
+    if (row.lastDaily === chave) continue;
+    row.lastDaily = chave;
+    row.hora = PUSH_HORA_PADRAO;
     mudou = true;
     await sendPushToEmail(email, payload);
   }
@@ -896,12 +933,12 @@ async function handleApi(req, res, url) {
     const body = await readBody(req);
     const email = String(body.email || '').trim().toLowerCase();
     const sub = body.subscription;
-    const hora = String(body.hora || PUSH_HORA_PADRAO).slice(0, 5);
     if (!isValidEmail(email) || !sub || !sub.endpoint) {
       return send(res, 400, { ok: false, error: 'invalid' });
     }
     const row = pushByEmail[email] || { email, subs: [], hora: PUSH_HORA_PADRAO, updatedAt: 0 };
-    row.hora = /^\d{2}:\d{2}$/.test(hora) ? hora : PUSH_HORA_PADRAO;
+    // Horário fixo do Salmo diário
+    row.hora = PUSH_HORA_PADRAO;
     row.updatedAt = Date.now();
     row.ua = String(body.ua || row.ua || '').slice(0, 160);
     row.standalone = !!body.standalone;
@@ -929,13 +966,14 @@ async function handleApi(req, res, url) {
     row.lastPing = now;
     pushByEmail[email] = row;
     savePush();
+    const salmo = salmoDoDia();
     const result = await sendPushToEmail(email, {
-      titulo: 'Hora da oração',
-      corpo: 'Chegou o momento da sua madrugada. Que a paz do Senhor esteja com você.',
-      url: './novena.html',
-      tag: 'amens-teste'
+      titulo: salmo.titulo,
+      corpo: salmo.corpo,
+      url: './index.html#mensagem',
+      tag: 'amens-salmo-teste'
     });
-    return send(res, result.ok ? 200 : 404, { ok: result.ok, ...result, email });
+    return send(res, result.ok ? 200 : 404, { ok: result.ok, ...result, email, salmo: salmo.ref });
   }
 
   if (url.pathname === '/api/push/status' && req.method === 'GET') {
@@ -968,13 +1006,14 @@ async function handleApi(req, res, url) {
     }
     const email = String(body.email || '').trim().toLowerCase();
     if (!isValidEmail(email)) return send(res, 400, { ok: false, error: 'email_invalido' });
+    const salmo = salmoDoDia();
     const result = await sendPushToEmail(email, {
-      titulo: String(body.titulo || 'Hora da oração').slice(0, 80),
-      corpo: String(body.corpo || 'Chegou o momento da sua madrugada. Que a paz do Senhor esteja com você.').slice(0, 180),
-      url: String(body.url || './novena.html').slice(0, 120),
-      tag: 'amens-teste'
+      titulo: String(body.titulo || salmo.titulo).slice(0, 80),
+      corpo: String(body.corpo || salmo.corpo).slice(0, 180),
+      url: String(body.url || './index.html#mensagem').slice(0, 120),
+      tag: 'amens-salmo-admin'
     });
-    return send(res, result.ok ? 200 : 404, { ok: result.ok, ...result, email });
+    return send(res, result.ok ? 200 : 404, { ok: result.ok, ...result, email, salmo: salmo.ref });
   }
 
   return send(res, 404, { ok: false, error: 'not_found' });
@@ -1064,5 +1103,17 @@ server.listen(PORT, () => {
 setInterval(() => {
   pruneOnline();
   saveStats();
-  dispararLembreteDiario().catch(() => {});
+  dispararSalmoDiario().catch(() => {});
 }, 30_000);
+
+// Alinha inscritos existentes para 07:30
+(() => {
+  let mudou = false;
+  for (const email of Object.keys(pushByEmail)) {
+    if (pushByEmail[email].hora !== PUSH_HORA_PADRAO) {
+      pushByEmail[email].hora = PUSH_HORA_PADRAO;
+      mudou = true;
+    }
+  }
+  if (mudou) savePush();
+})();

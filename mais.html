@@ -39,10 +39,10 @@
   <main class="content">
     <section class="lembrete-card" id="lembrete" aria-labelledby="lembrete-title">
       <h2 id="lembrete-title" class="title" style="font-size:18px;color:var(--card-ink);">Lembrete da madrugada</h2>
-      <p class="subtext" style="color:var(--painel-suave);">Push todo dia no horário escolhido. No iPhone, use o app instalado na tela inicial.</p>
+      <p class="subtext" style="color:var(--painel-suave);">Salmo do dia todo dia às 07:30. No iPhone, use o app instalado na tela inicial.</p>
       <label for="lembrete-hora">Horário</label>
       <div class="lembrete-row">
-        <input id="lembrete-hora" type="time" value="07:00">
+        <input id="lembrete-hora" type="time" value="07:30">
       </div>
       <button type="button" id="lembrete-salvar">Ativar e testar agora</button>
       <button type="button" id="lembrete-teste" class="material-btn" style="margin-top:8px;width:100%;justify-content:center;">Enviar novo teste</button>
@@ -155,7 +155,7 @@
 <script src="js/mensagens.js"></script>
 <script src="js/progresso.js"></script>
 <script src="js/pwa.js"></script>
-<script src="js/notificacoes.js?v=3"></script>
+<script src="js/notificacoes.js?v=4"></script>
 <script>
   function abrirMsg(msg) {
     document.getElementById('msg-ref').textContent = msg.ref;
@@ -189,7 +189,7 @@
   }
 
   document.getElementById('lembrete-salvar').addEventListener('click', async () => {
-    const hora = horaInput.value || '07:00';
+    const hora = horaInput.value || '07:30';
     status.textContent = 'Ativando push…';
     const r = await NOTIF.ativarCompleto(hora);
     status.textContent = r.message || (r.ok ? 'Ativo.' : 'Não foi possível ativar.');
@@ -200,7 +200,7 @@
 
   document.getElementById('lembrete-teste').addEventListener('click', async () => {
     status.textContent = 'Enviando teste…';
-    const reg = await NOTIF.registrarPush(horaInput.value || '07:00');
+    const reg = await NOTIF.registrarPush(horaInput.value || '07:30');
     if (!reg.ok) {
       status.textContent = reg.message || 'Ative o lembrete antes.';
       return;
