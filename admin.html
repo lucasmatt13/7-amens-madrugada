@@ -37,6 +37,8 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 .admin-actions{display:grid;gap:8px;grid-template-columns:1fr 1fr}
 @media(max-width:560px){.admin-actions{grid-template-columns:1fr}}
 .admin-actions .ghost{background:transparent;border:1px solid #4a3a2c;color:#f4ebe0}
+#emails-pager .ghost{background:transparent;border:1px solid #4a3a2c;color:#f4ebe0;padding:8px 14px;border-radius:8px;cursor:pointer}
+#emails-pager .ghost:disabled{opacity:.35;cursor:default}
 .admin-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .admin-item{padding:10px 12px;border-radius:12px;background:#1c1612;cursor:pointer;border:1px solid transparent;text-align:left;color:inherit;font:inherit}
 .admin-item.is-on{border-color:#e2c47a}
@@ -164,6 +166,11 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
                 <tr><td colspan="4">Carregando…</td></tr>
               </tbody>
             </table>
+          </div>
+          <div id="emails-pager" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <button type="button" class="ghost" id="emails-prev">Anterior</button>
+            <span class="admin-meta" id="emails-page-label" style="margin:0">Página 1</span>
+            <button type="button" class="ghost" id="emails-next">Próxima</button>
           </div>
         </div>
       </div>
@@ -428,6 +435,7 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
         s.hidden = s.dataset.section !== tab.dataset.tab;
       });
       if (tab.dataset.tab === 'suporte') carregarSuporte();
+      if (tab.dataset.tab === 'emails') carregarEmails();
     });
   });
 
@@ -469,19 +477,36 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
     } catch { return '—'; }
   }
 
-  async function carregarEmails() {
+  let emailsPage = 1;
+  const EMAILS_PER_PAGE = 20;
+  let emailsPages = 1;
+
+  async function carregarEmails(page) {
+    if (page) emailsPage = Math.max(1, Number(page) || 1);
     try {
-      const r = await fetch(withKey('/api/emails'), { cache: 'no-store' });
+      const r = await fetch(
+        withKey('/api/emails?page=' + emailsPage + '&limit=' + EMAILS_PER_PAGE),
+        { cache: 'no-store' }
+      );
       const j = await r.json();
       if (!j.ok) throw new Error('fail');
-      document.getElementById('emails-resumo').textContent = j.total + ' e-mail(s) no banco.';
+      emailsPage = j.page || emailsPage;
+      emailsPages = j.pages || 1;
+      const from = j.total ? ((emailsPage - 1) * (j.limit || EMAILS_PER_PAGE) + 1) : 0;
+      const to = Math.min(emailsPage * (j.limit || EMAILS_PER_PAGE), j.total || 0);
+      document.getElementById('emails-resumo').textContent =
+        j.total + ' e-mail(s) no banco' + (j.total ? (' · mostrando ' + from + '–' + to) : '') + '.';
+      document.getElementById('emails-page-label').textContent =
+        'Página ' + emailsPage + ' de ' + emailsPages;
+      document.getElementById('emails-prev').disabled = emailsPage <= 1;
+      document.getElementById('emails-next').disabled = emailsPage >= emailsPages;
       const body = document.getElementById('emails-body');
       if (!j.emails.length) {
         body.innerHTML = '<tr><td colspan="4">Nenhum e-mail ainda.</td></tr>';
       } else {
         body.innerHTML = j.emails.map((e) => `
           <tr>
-            <td>${e.email}</td>
+            <td>${esc(e.email)}</td>
             <td>${fmtData(e.createdAt)}</td>
             <td>${fmtData(e.lastAccess)}</td>
             <td>${e.times || 1}</td>
@@ -832,6 +857,12 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   }
 
   document.getElementById('filtro').addEventListener('change', renderLista);
+  document.getElementById('emails-prev').addEventListener('click', () => {
+    if (emailsPage > 1) carregarEmails(emailsPage - 1);
+  });
+  document.getElementById('emails-next').addEventListener('click', () => {
+    if (emailsPage < emailsPages) carregarEmails(emailsPage + 1);
+  });
   document.getElementById('btn-refresh-stats').addEventListener('click', carregarStats);
   document.getElementById('btn-open-site').addEventListener('click', () => window.open('index.html', '_blank'));
   document.getElementById('btn-support-reply').addEventListener('click', responderSuporte);

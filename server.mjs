@@ -662,12 +662,21 @@ async function handleApi(req, res, url) {
 
   if (url.pathname === '/api/emails' && req.method === 'GET') {
     if (!adminOk(req, url)) return send(res, 401, { ok: false, error: 'unauthorized' });
-    const list = [...emails]
-      .sort((a, b) => (b.lastAccess || b.createdAt || 0) - (a.lastAccess || a.createdAt || 0))
-      .slice(0, 500);
+    const limit = Math.max(1, Math.min(100, Number(url.searchParams.get('limit') || 20) || 20));
+    const page = Math.max(1, Number(url.searchParams.get('page') || 1) || 1);
+    const sorted = [...emails]
+      .sort((a, b) => (b.lastAccess || b.createdAt || 0) - (a.lastAccess || a.createdAt || 0));
+    const total = sorted.length;
+    const pages = Math.max(1, Math.ceil(total / limit));
+    const pageSafe = Math.min(page, pages);
+    const start = (pageSafe - 1) * limit;
+    const list = sorted.slice(start, start + limit);
     return send(res, 200, {
       ok: true,
-      total: emails.length,
+      total,
+      page: pageSafe,
+      limit,
+      pages,
       emails: list
     });
   }
