@@ -948,9 +948,11 @@ function serveStatic(req, res, url) {
   // sw.js NÃO pode cair na regra geral de .js (senão fica 7 dias em cache e trava o app)
   const cache = (base === 'sw.js' || base.endsWith('.webmanifest'))
     ? 'no-cache, no-store, must-revalidate'
-    : (/\.(css|js|woff2|png|jpg|jpeg|svg|webp|mp3|mp4|pdf)$/i.test(file)
-      ? 'public, max-age=604800'
-      : 'no-cache');
+    : (/\.(mp3|mp4)$/i.test(file)
+      ? 'public, max-age=86400, immutable'
+      : (/\.(css|js|woff2|png|jpg|jpeg|svg|webp|pdf)$/i.test(file)
+        ? 'public, max-age=604800'
+        : 'no-cache'));
 
   const total = stat.size;
   const isMedia = /\.(mp4|mp3|pdf|woff2)$/i.test(file);
