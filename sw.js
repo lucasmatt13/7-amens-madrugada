@@ -1,5 +1,5 @@
 /* Service Worker — 7 Améns da Madrugada */
-const VERSION = 'amens-v30';
+const VERSION = 'amens-v31';
 const SHELL = [
   './',
   './index.html',
@@ -11,7 +11,6 @@ const SHELL = [
   './bonus.html',
   './diario.html',
   './familia.html',
-  './admin.html',
   './arcanjos.html',
   './cantico.html',
   './manifest.webmanifest',
@@ -88,8 +87,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Gate de acesso: sempre rede, sem cache stale
-  if (/\/js\/acesso\.js$/i.test(url.pathname)) {
+  // Gate de acesso + admin: sempre rede, sem cache stale
+  if (/\/js\/acesso\.js$/i.test(url.pathname) || /\/admin\.html$/i.test(url.pathname)) {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).catch(() => caches.match(req))
     );

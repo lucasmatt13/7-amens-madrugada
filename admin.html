@@ -37,8 +37,13 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
 .admin-actions{display:grid;gap:8px;grid-template-columns:1fr 1fr}
 @media(max-width:560px){.admin-actions{grid-template-columns:1fr}}
 .admin-actions .ghost{background:transparent;border:1px solid #4a3a2c;color:#f4ebe0}
-#emails-pager .ghost{background:transparent;border:1px solid #4a3a2c;color:#f4ebe0;padding:8px 14px;border-radius:8px;cursor:pointer}
-#emails-pager .ghost:disabled{opacity:.35;cursor:default}
+.emails-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px}
+.emails-pager button{
+  flex:1 1 120px;min-width:120px;height:44px;border-radius:12px;border:1px solid #e2c47a;
+  background:#e2c47a;color:#2a2118;font:800 14px Manrope,sans-serif;cursor:pointer
+}
+.emails-pager button:disabled{opacity:.4;cursor:default;filter:grayscale(.2)}
+.emails-pager .emails-page-label{flex:0 1 auto;margin:0;font-size:13px;color:#e2c47a;font-weight:700;text-align:center;min-width:9ch}
 .admin-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .admin-item{padding:10px 12px;border-radius:12px;background:#1c1612;cursor:pointer;border:1px solid transparent;text-align:left;color:inherit;font:inherit}
 .admin-item.is-on{border-color:#e2c47a}
@@ -157,6 +162,11 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
         <div class="admin-card">
           <h2>E-mails capturados</h2>
           <p class="admin-meta" id="emails-resumo">Carregando…</p>
+          <div class="emails-pager" id="emails-pager-top">
+            <button type="button" id="emails-prev">← Anterior</button>
+            <span class="emails-page-label" id="emails-page-label">Página 1</span>
+            <button type="button" id="emails-next">Próxima →</button>
+          </div>
           <div style="overflow:auto">
             <table class="online-table">
               <thead>
@@ -167,10 +177,10 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
               </tbody>
             </table>
           </div>
-          <div id="emails-pager" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-            <button type="button" class="ghost" id="emails-prev">Anterior</button>
-            <span class="admin-meta" id="emails-page-label" style="margin:0">Página 1</span>
-            <button type="button" class="ghost" id="emails-next">Próxima</button>
+          <div class="emails-pager" id="emails-pager">
+            <button type="button" id="emails-prev-bottom">← Anterior</button>
+            <span class="emails-page-label" id="emails-page-label-bottom">Página 1</span>
+            <button type="button" id="emails-next-bottom">Próxima →</button>
           </div>
         </div>
       </div>
@@ -496,10 +506,15 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
       const to = Math.min(emailsPage * (j.limit || EMAILS_PER_PAGE), j.total || 0);
       document.getElementById('emails-resumo').textContent =
         j.total + ' e-mail(s) no banco' + (j.total ? (' · mostrando ' + from + '–' + to) : '') + '.';
-      document.getElementById('emails-page-label').textContent =
-        'Página ' + emailsPage + ' de ' + emailsPages;
-      document.getElementById('emails-prev').disabled = emailsPage <= 1;
-      document.getElementById('emails-next').disabled = emailsPage >= emailsPages;
+      const label = 'Página ' + emailsPage + ' de ' + emailsPages;
+      document.getElementById('emails-page-label').textContent = label;
+      document.getElementById('emails-page-label-bottom').textContent = label;
+      const canPrev = emailsPage > 1;
+      const canNext = emailsPage < emailsPages;
+      document.getElementById('emails-prev').disabled = !canPrev;
+      document.getElementById('emails-next').disabled = !canNext;
+      document.getElementById('emails-prev-bottom').disabled = !canPrev;
+      document.getElementById('emails-next-bottom').disabled = !canNext;
       const body = document.getElementById('emails-body');
       if (!j.emails.length) {
         body.innerHTML = '<tr><td colspan="4">Nenhum e-mail ainda.</td></tr>';
@@ -857,12 +872,16 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   }
 
   document.getElementById('filtro').addEventListener('change', renderLista);
-  document.getElementById('emails-prev').addEventListener('click', () => {
-    if (emailsPage > 1) carregarEmails(emailsPage - 1);
-  });
-  document.getElementById('emails-next').addEventListener('click', () => {
-    if (emailsPage < emailsPages) carregarEmails(emailsPage + 1);
-  });
+  function bindEmailsPager(prevId, nextId) {
+    document.getElementById(prevId).addEventListener('click', () => {
+      if (emailsPage > 1) carregarEmails(emailsPage - 1);
+    });
+    document.getElementById(nextId).addEventListener('click', () => {
+      if (emailsPage < emailsPages) carregarEmails(emailsPage + 1);
+    });
+  }
+  bindEmailsPager('emails-prev', 'emails-next');
+  bindEmailsPager('emails-prev-bottom', 'emails-next-bottom');
   document.getElementById('btn-refresh-stats').addEventListener('click', carregarStats);
   document.getElementById('btn-open-site').addEventListener('click', () => window.open('index.html', '_blank'));
   document.getElementById('btn-support-reply').addEventListener('click', responderSuporte);
