@@ -244,6 +244,15 @@ function supportAutoReply(payload) {
     };
   }
 
+  if (/transferir|passar (pro|para o)|do (pc|computador)|usar no (celular|telefone)|no celular|outro (aparelho|dispositivo|celular)/.test(msg)) {
+    return {
+      message: 'Não precisa transferir arquivo do PC.\nNo celular, abra o mesmo link https://acesso.poderdaoracao.com e entre com o MESMO e-mail.\nDepois: Chrome/Safari → Adicionar à Tela de Início / Instalar app e use pelo ícone.\nO progresso acompanha o e-mail.',
+      links: [{ href: 'tutorial.html', label: 'Ver como instalar no celular' }],
+      state: 'transfer_device',
+      showFollowUp: true
+    };
+  }
+
   if (/instalar|tela inicial|pwa|ícone|icone|adicionar ao/.test(msg)) {
     return {
       message: 'Para usar como app:\n• iPhone: Safari → Compartilhar → Adicionar à Tela de Início\n• Android: Chrome → menu ⋮ → Instalar app / Adicionar à tela inicial\n\nDepois abra pelo ícone — fica mais rápido e estável.',
@@ -290,8 +299,9 @@ function supportAutoReply(payload) {
 
   const diaNum = msg.match(/\b(?:dia|madrugada|ora[cç][aã]o)\s*([1-7])\b/) ||
     msg.match(/\b([1-7])(?:[ºªo])?\s*(?:dia|madrugada|ora[cç][aã]o)\b/);
-  const diaNome = msg.match(/\b(primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|quint[oa]|sext[oa]|s[eé]tim[oa])\s+(?:dia|madrugada|ora[cç][aã]o)/);
-  if (diaNum || diaNome || /n[aã]o (consigo|abre|abrir|entro|entrar).{0,40}(dia|madrugada|ora[cç])|sumiu o resto|onde parei|sem recome[cç]ar|ora[cç][aã]o\s*[1-7].{0,20}pdf/.test(msg)) {
+  const diaNome = msg.match(/\b(primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|quint[oa]|sext[oa]|s[eé]tim[oa])\s+(?:dia|madrugada|ora[cç][aã]o|am[eé]m)/) ||
+    msg.match(/\b(?:dia|madrugada|ora[cç][aã]o|am[eé]m)\s+(primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|quint[oa]|sext[oa]|s[eé]tim[oa])\b/);
+  if (diaNum || diaNome || /n[aã]o (consigo|abre|abrir|entro|entrar).{0,40}(dia|madrugada|ora[cç]|am[eé]m)|sumiu o resto|onde parei|sem recome[cç]ar|abrir .{0,20}(dia|ora[cç]|am[eé]m)|chegar .{0,20}(dia|ora[cç]|am[eé]m)|ora[cç][aã]o\s*[1-7].{0,20}pdf/.test(msg)) {
     let n = diaNum ? Number(diaNum[1]) : null;
     if (!n && diaNome) {
       const palavra = String(diaNome[1] || '').toLowerCase();
@@ -781,11 +791,21 @@ async function handleApi(req, res, url) {
     if (!thread.human) {
       const action = body.action === 'refund' ? 'refund'
         : (body.action === 'human' ? 'human' : 'message');
-      auto = supportAutoReply({
-        action,
-        message: text,
-        email: body.email || thread.email
-      });
+      // Já pediu humano: não spammar FAQ — só confirma que a mensagem chegou
+      if (thread.waitingHuman && action !== 'human' && action !== 'refund') {
+        auto = {
+          message: 'Recebi sua mensagem. Um atendente humano vai responder por este mesmo chat em breve.',
+          state: 'waiting_human',
+          waitingHuman: true,
+          showFollowUp: false
+        };
+      } else {
+        auto = supportAutoReply({
+          action,
+          message: text,
+          email: body.email || thread.email
+        });
+      }
       thread.messages.push({
         id: 'm' + now + '-b',
         role: 'bot',

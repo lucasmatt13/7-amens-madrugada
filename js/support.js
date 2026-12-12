@@ -239,6 +239,14 @@
         showFollowUp: false
       };
     }
+    if (/transferir|passar (pro|para o)|do (pc|computador)|usar no (celular|telefone)|no celular|outro (aparelho|dispositivo|celular)/.test(msg)) {
+      return {
+        message: 'Não precisa transferir do PC.\nNo celular abra https://acesso.poderdaoracao.com com o MESMO e-mail e instale na tela inicial.',
+        links: [{ href: 'tutorial.html', label: 'Ver tutorial' }],
+        state: 'transfer_device',
+        showFollowUp: true
+      };
+    }
     if (/instalar|tela inicial|pwa|ícone|icone/.test(msg)) {
       return {
         message: 'iPhone: Safari → Compartilhar → Adicionar à Tela de Início.\nAndroid: Chrome → menu → Instalar app.',
