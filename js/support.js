@@ -240,7 +240,7 @@
 
   function localSupportReply(payload) {
     const msg = String(payload.message || '').toLowerCase();
-    if (payload.action === 'human' || /quero ser atendido|atendido por um (ser )?humano|falar com (um )?humano/.test(msg)) {
+    if (payload.action === 'human' || /quero ser atendid[oa]|atendid[oa] por um (ser )?humano|falar com (um )?humano/.test(msg)) {
       return {
         message: 'Combinado. Chamei um atendente humano.\nEscreva com calma o que precisa — a equipe responde por este mesmo chat.',
         state: 'waiting_human',
@@ -298,7 +298,15 @@
         showFollowUp: true
       };
     }
-    if (/como funciona|produto|o que (é|e)|o que recebo|jornada|7 am[eé]ns|como usar/.test(msg)) {
+    if (/pai[- ]?nosso|ora[cç][aã]o do pai/.test(msg)) {
+      return {
+        message: 'O Pai Nosso Completo é o Dia 1. Também há o “Pai Nosso Avulso” em 7 Orações Sagradas.',
+        links: [{ href: 'dia.html?material=pai-nosso#material=pai-nosso', label: 'Abrir Pai Nosso' }],
+        state: 'pai_nosso',
+        showFollowUp: true
+      };
+    }
+    if (/como funciona|produto|o que (é|e)|o que recebo|jornada|7 am[eé]ns|como usar|como usa/.test(msg)) {
       return {
         message: 'Você tem a jornada dos 7 Améns, Quatro Arcanjos, Cântico Angelical e os bônus. Comece pela jornada, um dia por vez.',
         links: [{ href: 'novena.html', label: 'Começar a jornada' }],

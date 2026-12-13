@@ -213,7 +213,7 @@ function supportAutoReply(payload) {
 
   if (
     payload.action === 'human' ||
-    /quero ser atendido|atendido por um (ser )?humano|falar com (um )?humano|atendente humano|pessoa real|falar com (alguém|alguem) da equipe/.test(msg)
+    /quero ser atendid[oa]|atendid[oa] por um (ser )?humano|falar com (um )?humano|atendente humano|pessoa real|falar com (alguém|alguem) da equipe/.test(msg)
   ) {
     return {
       message: 'Combinado. Chamei um atendente humano.\nEscreva com calma o que precisa — a equipe responde por este mesmo chat.',
@@ -333,7 +333,19 @@ function supportAutoReply(payload) {
     };
   }
 
-  if (/d[uú]vida sobre o produto|sobre o produto|como funciona|o que (é|e) (o app|isso)|o que recebo|o que tem|jornada|7 am[eé]ns|como usar/.test(msg)) {
+  if (/pai[- ]?nosso|ora[cç][aã]o do pai/.test(msg)) {
+    return {
+      message: 'O Pai Nosso Completo é o Dia 1 da jornada.\nTambém dá para abrir o “Pai Nosso Avulso” em 7 Orações Sagradas.\n\nDepois dele vêm os outros dias, um por vez.',
+      links: [
+        { href: 'dia.html?material=pai-nosso#material=pai-nosso', label: 'Abrir Pai Nosso Completo' },
+        { href: 'novena.html', label: 'Abrir a jornada' }
+      ],
+      state: 'pai_nosso',
+      showFollowUp: true
+    };
+  }
+
+  if (/d[uú]vida sobre o produto|sobre o produto|como funciona|o que (é|e) (o app|isso)|o que recebo|o que tem|jornada|7 am[eé]ns|como usar|como usa/.test(msg)) {
     return {
       message: 'Este é o app dos 7 Améns da Madrugada. Você tem:\n1) Jornada principal (introdução + 7 orações)\n2) Quatro Arcanjos\n3) Cântico Angelical\n4) Bônus Diário e Família em Oração\n\nComece pela jornada principal, um dia por vez.',
       links: [{ href: 'novena.html', label: 'Começar a jornada' }],
