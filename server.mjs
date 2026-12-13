@@ -374,12 +374,18 @@ function supportAutoReply(payload) {
   };
 }
 
+function cleanToken(value) {
+  return String(value || '').toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 8);
+}
+
 function getOrCreateThread(id, meta = {}) {
   const now = Date.now();
+  const token = cleanToken(meta.token);
   if (!support[id]) {
     support[id] = {
       id,
       email: meta.email || '',
+      token,
       page: meta.page || '',
       ua: meta.ua || '',
       createdAt: now,
@@ -398,6 +404,7 @@ function getOrCreateThread(id, meta = {}) {
     };
   } else {
     if (meta.email) support[id].email = meta.email;
+    if (token) support[id].token = token;
     if (meta.page) support[id].page = meta.page;
     if (meta.ua) support[id].ua = meta.ua;
   }
@@ -761,6 +768,7 @@ async function handleApi(req, res, url) {
     const now = Date.now();
     const thread = getOrCreateThread(id, {
       email: String(body.email || '').trim().toLowerCase().slice(0, 120),
+      token: String(body.token || '').slice(0, 16),
       page: String(body.page || '').slice(0, 80),
       ua: String(body.ua || '').slice(0, 160)
     });
@@ -869,6 +877,7 @@ async function handleApi(req, res, url) {
         return {
           id: t.id,
           email: t.email || '',
+          token: t.token || '',
           status: t.status,
           human: !!t.human,
           waitingHuman: !!t.waitingHuman,
@@ -902,6 +911,7 @@ async function handleApi(req, res, url) {
       thread: {
         id: thread.id,
         email: thread.email || '',
+        token: thread.token || '',
         status: thread.status,
         human: !!thread.human,
         waitingHuman: !!thread.waitingHuman,

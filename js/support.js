@@ -1,21 +1,39 @@
 (() => {
   'use strict';
 
-  const SID_KEY = 'amens-sid-v1';
+  const TOKEN_KEY = 'amens-suporte-token-v1';
+  const PROGRESS_KEY = 'amens-progresso-v1';
   const SEEN_KEY = 'suporte-amens-seen-at';
 
-  function sid() {
-    try {
-      let id = localStorage.getItem(SID_KEY);
-      if (!id) {
-        id = (crypto.randomUUID && crypto.randomUUID()) ||
-          ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
-        localStorage.setItem(SID_KEY, id);
-      }
-      return id;
-    } catch {
-      return 'anon-' + Date.now();
+  function novoToken() {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint8Array(8);
+    if (crypto.getRandomValues) crypto.getRandomValues(bytes);
+    else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    return [...bytes].map((b) => alphabet[b % alphabet.length]).join('');
+  }
+
+  function lerProgresso() {
+    try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}') || {}; }
+    catch { return {}; }
+  }
+
+  function memberToken() {
+    let token = '';
+    try { token = (localStorage.getItem(TOKEN_KEY) || '').trim().toUpperCase(); } catch {}
+    if (!/^[A-Z2-9]{8}$/.test(token)) {
+      const salvo = String(lerProgresso().suporteToken || '').trim().toUpperCase();
+      token = /^[A-Z2-9]{8}$/.test(salvo) ? salvo : novoToken();
     }
+    try { localStorage.setItem(TOKEN_KEY, token); } catch {}
+    try {
+      const data = lerProgresso();
+      if (data.suporteToken !== token) {
+        data.suporteToken = token;
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify(data));
+      }
+    } catch {}
+    return token;
   }
 
   function memberEmail() {
@@ -27,7 +45,17 @@
 
   function threadId() {
     const email = memberEmail();
-    return email ? ('e:' + email) : sid();
+    return email ? ('e:' + email) : ('t:' + memberToken());
+  }
+
+  function supportMeta() {
+    return {
+      id: threadId(),
+      token: memberToken(),
+      email: memberEmail(),
+      page: pageName(),
+      ua: (navigator.userAgent || '').slice(0, 160)
+    };
   }
 
   function pageName() {
@@ -313,11 +341,8 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id: threadId(),
-          action: 'open',
-          email: memberEmail(),
-          page: pageName(),
-          ua: (navigator.userAgent || '').slice(0, 160)
+          ...supportMeta(),
+          action: 'open'
         }),
         keepalive: true
       });
@@ -383,14 +408,12 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id: threadId(),
+          ...supportMeta(),
           action: payload.action || 'message',
           message: payload.message || displayed || '',
           email: payload.email || memberEmail(),
           name: payload.name || '',
-          phone: payload.phone || '',
-          page: pageName(),
-          ua: (navigator.userAgent || '').slice(0, 160)
+          phone: payload.phone || ''
         }),
         keepalive: true
       });

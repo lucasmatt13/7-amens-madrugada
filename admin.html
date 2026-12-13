@@ -606,6 +606,8 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
   function supportLabel(t) {
     if (t.email) return t.email;
     if (t.id && t.id.startsWith('e:')) return t.id.slice(2);
+    if (t.token) return 'Membro ' + t.token;
+    if (t.id && t.id.startsWith('t:')) return 'Membro ' + t.id.slice(2, 10);
     return 'Sessão ' + String(t.id || '').slice(0, 8);
   }
 
@@ -663,14 +665,14 @@ body{background:oklch(0.18 0.02 50);color:#f4ebe0}
           <span class="support-thread-flags">${flag}${unreadBadge}</span>
         </div>
         <span class="support-thread-preview">${esc(t.preview || 'Sem mensagens')}</span>
-        <span class="support-thread-meta">${fmtData(t.updatedAt)} · ${t.count || 0} msgs · ${t.human ? 'atendente' : 'bot'}</span>
+        <span class="support-thread-meta">${t.token ? ('#' + esc(t.token) + ' · ') : ''}${fmtData(t.updatedAt)} · ${t.count || 0} msgs · ${t.human ? 'atendente' : 'bot'}</span>
       </button>`;
   }
 
   function pintarConversa(t) {
     document.getElementById('support-thread-title').textContent = supportLabel(t);
     document.getElementById('support-thread-meta').textContent =
-      `${t.page || 'app'} · ${t.waitingHuman ? 'PEDIU ATENDENTE' : (t.human ? 'atendente ativo' : 'bot automático')} · ${t.status}`;
+      `${t.token ? ('Token ' + t.token + ' · ') : ''}${t.page || 'app'} · ${t.waitingHuman ? 'PEDIU ATENDENTE' : (t.human ? 'atendente ativo' : 'bot automático')} · ${t.status}`;
     if (t.email) document.getElementById('unlock-email').value = t.email;
     const log = document.getElementById('support-chat-log');
     const msgs = t.messages || [];
